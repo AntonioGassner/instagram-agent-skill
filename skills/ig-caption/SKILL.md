@@ -21,6 +21,17 @@ It prints the caption the way the feed prints it: the first 125 characters in a
 box, everything else behind the tap. Read that box before you read anything
 else you wrote.
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
+`caption.py` reads Italian and English with no switch: Italian asks, accented
+hashtags and Italian filler tags are recognised. `--keywords` matches each term
+as typed, so pass the form the caption uses ("contratti", not "contratto"). What
+it prints stays in English; tell the user what it means in their language.
+
 ## First, decide which job this caption has
 
 This is the decision that ruins captions when it is skipped.

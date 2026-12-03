@@ -13,6 +13,12 @@ description: >-
 One good long asset contains four to six posts. Most people extract one and
 throw the rest away.
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
 ## Input
 
 A transcript, an article, a newsletter, a script, a call summary, a livestream.

@@ -18,6 +18,12 @@ a conversation in one move.
 Nobody outside your followers sees these, so the job is completely different:
 depth, not reach.
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
 ## The daily shape
 
 Three to seven frames a day. Beyond about seven, the tap-forward rate climbs

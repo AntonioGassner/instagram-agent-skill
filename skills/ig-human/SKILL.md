@@ -21,11 +21,23 @@ python3 detect.py before.txt after.txt         # prove the delta
 ```
 
 Both read `slop.json`: 154 stock words and phrases with plain-English
-replacements, 18 invisible character classes, 11 typographic substitutions and
-16 structural tells. The last block of each list is Instagram-specific, the
+replacements and 138 Italian ones with plain-Italian replacements, 18 invisible
+character classes, 11 typographic substitutions and 28 structural tells (12
+English, 12 Italian, and 4 that match no words and apply to both). The last block of each list is Instagram-specific, the
 vocabulary that only shows up in captions and voiceovers. It is meant to be
 edited. If the user has a word they always use that the lexicon strips, take it
 out of the file.
+
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
+Both tools read Italian and English. They work out the draft's language from
+its function words, one language per draft, and apply only that language's
+stock words and tells; `--lang it` or `--lang en` overrides it. What they print
+stays in English; tell the user what it means in their language.
 
 ## Why this matters more on Instagram than it looks
 
@@ -53,8 +65,13 @@ the double punctuation and orphaned periods that leaves behind.
 **3. The slop lexicon.** delve, leverage, robust, seamless, crucial, testament
 to, "in today's fast-paced world", plus the Instagram block: "stop scrolling",
 "in today's video", "follow for more", "tag someone who needs this", "the
-algorithm loves", "run don't walk". Each swapped for a plain word or deleted,
-with capitalisation preserved and URLs left untouched.
+algorithm loves", "run don't walk". On an Italian draft, the Italian list:
+fondamentale, cruciale, sinergia, "nell'era digitale", "scopriamo insieme",
+"porta il tuo profilo al livello successivo", "seguimi per altri contenuti".
+Each swapped for a plain word or deleted, with capitalisation preserved and
+URLs left untouched. An Italian replacement has the gender and number of the
+word it replaces; the few with no word that fits every sentence ("a 360
+gradi", "all'avanguardia") are flagged for a rewrite instead.
 
 ## What does NOT get fixed automatically
 
@@ -69,6 +86,11 @@ a sentence needs judgement:
 - Three or more shouted words in a row
 - Hashtag walls
 - Reflex bait: "follow for more", "tag someone who", "double tap if"
+
+On an Italian draft the same tells are flagged in their Italian form: "Non è
+solo X, è Y", "non solo X ma anche Y", "X, Y e Z", "Il risultato?", "In questo
+video ti mostro", "Tagga qualcuno", "Doppio tap se", and the Italian closers
+"In sintesi" and "Che ne pensate?".
 
 That list is your job. Rewrite each flagged line by hand, keeping the meaning,
 then re-run `detect.py`. This is the part that moves the score from REVIEW to
@@ -85,6 +107,11 @@ PASS, and it is the part a script cannot do.
 | SLOP DENSITY | lexicon hits per 100 words | stock vocabulary |
 | FINGERPRINT | invisible chars, em dashes, curly quotes per 1k chars | typographically perfect |
 | VOICE | contractions, person, structural tells | no contractions, staged reveals |
+
+On an Italian draft, VOICE counts Italian pronouns, possessives and clitics
+(io, mi, mio, tu, ti, voi...) and the Italian tells, and no contractions,
+which Italian does not have. It does not count person from verb endings, so
+"Stai sbagliando" is not counted as speaking to the reader.
 
 The verdict weights the mean at 60% and the **weakest single check** at 40%,
 because one signal is enough. PASS needs an overall of 70+ with no check

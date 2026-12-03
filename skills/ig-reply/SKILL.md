@@ -17,6 +17,12 @@ most underused move on the platform.
 But the value is not equal across comments, so this skill sorts before it
 writes.
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
 ## Input
 
 The user pastes the comments, ideally with handles. Screenshots are fine. Do
