@@ -58,11 +58,11 @@ ASKS = [
      "DM me"),
     (re.compile(r"(?i)\bsave (?:this|it)\b"
                 r"|\bsalva(?:te)?(?:lo|la|li|le)\b"
-                r"|\bsalva(?:te)? (?:questo|questa|il post|il reel|il video|il carosello)\b"),
+                r"|\bsalva(?:te|ti|tevi)? (?:quest[oaie]|il post|il reel|il video|il carosello)\b"),
      "save this"),
     (re.compile(r"(?i)\bshare (?:this|it)\b"
                 r"|\bcondivid(?:i|ete)(?:lo|la|li|le)\b"
-                r"|\bcondivid(?:i|ete) (?:questo|questa|il post|il reel|il video|con)\b"
+                r"|\bcondivid(?:i|ete) (?:quest[oaie]|il post|il reel|il video|con)\b"
                 r"|\b(?:manda|gira)(?:te)?(?:lo|la|li|le) (?:a|al|allo|alla|ai|agli|alle)\b"),
      "share this"),
     (re.compile(r"(?i)\bfollow (?:me|for)\b"

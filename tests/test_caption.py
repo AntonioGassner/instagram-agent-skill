@@ -123,6 +123,23 @@ class ItalianCaptions(unittest.TestCase):
                 self.assertEqual(lint("Ho perso un cliente per una clausola. " + ask)["asks"],
                                  [kind])
 
+    def test_plural_and_reflexive_save_and_share_asks_are_recognised(self):
+        examples = [
+            ("Salva questi 5 errori.", "save this"),
+            ("Salvate queste tre frasi.", "save this"),
+            ("Salvati questo post per dopo.", "save this"),
+            ("Salvatevi questa guida.", "save this"),
+            ("Condividi queste idee con il tuo socio.", "share this"),
+            ("Condividete questi consigli.", "share this"),
+        ]
+        for ask, kind in examples:
+            with self.subTest(ask=ask):
+                self.assertEqual(lint("Ho perso un cliente per una clausola. " + ask)["asks"],
+                                 [kind])
+
+    def test_a_past_participle_of_salvare_is_not_a_save_ask(self):
+        self.assertEqual(lint("I file salvati nel cloud non bastano.")["asks"], [])
+
     def test_an_italian_caption_with_one_ask_passes_the_ask_check(self):
         r = lint("Ho perso 18.000 € per una clausola mancante nel contratto.\n\n"
                  "Ecco la clausola che aggiungo ora, parola per parola.\n\n"
