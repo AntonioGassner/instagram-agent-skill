@@ -88,5 +88,59 @@ class EnglishScripts(unittest.TestCase):
         self.assertEqual(sheet["notes"][-1], "Length is on target (18.5s against 17.0s).")
 
 
+class ItalianScripts(unittest.TestCase):
+
+    def test_accented_words_and_e_grave_count_as_words(self):
+        sheet = time("Perché è più difficile di così.\n"
+                     "La città è grande.\n"
+                     "Ho perso 18.000 euro.\n")
+        self.assertEqual(sheet["total_words"], 14)
+        self.assertEqual(sheet["total_seconds"], 5.09)
+        self.assertEqual(beat_rows(sheet), [
+            (0.0, 2.18, 6, "HOOK", []),
+            (2.18, 1.45, 4, "MID", []),
+            (3.64, 1.45, 4, "CTA", []),
+        ])
+
+    def test_a_last_beat_sharing_only_function_words_with_the_hook_is_no_loop(self):
+        sheet = time("Il problema di Marco non è il prezzo.\n"
+                     "Non è colpa di nessuno, il resto è facile.\n")
+        self.assertEqual(sheet["notes"][-1],
+                         "No loop. The last beat shares no word with the hook, so the video "
+                         "ends flat. Echoing one word from beat 1 is the cheapest replay you get.")
+
+    def test_a_last_beat_sharing_an_accented_content_word_with_the_hook_loops(self):
+        sheet = time("Questa città mi è costata 18.000 euro.\n"
+                     "E non lascerò mai questa città.\n")
+        self.assertEqual(sheet["notes"][-1],
+                         "Loops: the last beat repeats \"città\" from the hook. Second watches "
+                         "are free reach.")
+
+    def test_a_capitalised_name_with_accents_mid_line_is_concrete(self):
+        sheet = time("Ne ho parlato con Niccolò.\n"
+                     "Poi è arrivato Mosè.\n")
+        self.assertEqual([b["concrete"] for b in sheet["beats"]], [1, 1])
+
+    def test_euro_amounts_and_italian_thousands_are_concrete(self):
+        sheet = time("Non è difficile.\n"
+                     "Costa 50 € al mese.\n"
+                     "Ne chiedono € 50.\n"
+                     "Ho speso 50 euro.\n"
+                     "Ho perso 18.000 clienti.\n")
+        self.assertEqual([b["concrete"] for b in sheet["beats"]], [0, 1, 1, 1, 1])
+        self.assertFalse([n for n in sheet["notes"] if "nothing concrete" in n])
+
+    def test_a_long_paragraph_is_not_split_inside_an_italian_number(self):
+        sheet = time("Nessuno te lo dice. L'anno scorso ho perso 18.000 euro con un solo "
+                     "cliente. Il contratto non diceva niente sul pagamento. L'ho sistemato "
+                     "in dieci minuti.\n")
+        self.assertEqual([(b["text"], b["words"]) for b in sheet["beats"]], [
+            ("Nessuno te lo dice.", 4),
+            ("L'anno scorso ho perso 18.000 euro con un solo cliente.", 10),
+            ("Il contratto non diceva niente sul pagamento.", 7),
+            ("L'ho sistemato in dieci minuti.", 5),
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()

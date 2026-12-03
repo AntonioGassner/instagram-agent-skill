@@ -26,15 +26,39 @@ import json
 import re
 import sys
 
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
-SENT_RE = re.compile(r"[^.!?]+[.!?]*")
-CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# Accented letters and the euro sign are part of a word: "più", "è", "€50".
+WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9$€%'’-]+")
+# A dot between digits ("18.000", "3.5") is inside a number, not a sentence end.
+SENT_RE = re.compile(r"(?:[^.!?]|(?<=\d)\.(?=\d))+[.!?]*")
+CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b", re.MULTILINE)
 STOPWORDS = {
     "the", "a", "an", "and", "or", "but", "if", "of", "to", "in", "on", "for",
     "with", "that", "this", "it", "is", "are", "was", "were", "be", "been",
     "you", "your", "i", "my", "me", "we", "our", "they", "them", "he", "she",
     "so", "just", "not", "no", "do", "did", "does", "have", "has", "had",
     "will", "can", "at", "as", "by", "from", "out", "up", "off", "one", "all",
+    # Italian: articles, prepositions alone and joined to an article,
+    # conjunctions, pronouns and possessives, then the common verb forms
+    # and fillers that match the English above.
+    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una",
+    "di", "a", "da", "in", "con", "su", "per", "tra", "fra",
+    "del", "dello", "della", "dei", "degli", "delle",
+    "al", "allo", "alla", "ai", "agli", "alle",
+    "dal", "dallo", "dalla", "dai", "dagli", "dalle",
+    "nel", "nello", "nella", "nei", "negli", "nelle",
+    "sul", "sullo", "sulla", "sui", "sugli", "sulle",
+    "e", "ed", "o", "ma", "se", "che", "perché", "anche", "però", "quindi",
+    "come", "quando",
+    "io", "tu", "lui", "lei", "noi", "voi", "loro", "mi", "ti", "ci", "vi",
+    "si", "ne", "me", "te", "chi",
+    "mio", "mia", "miei", "mie", "tuo", "tua", "tuoi", "tue",
+    "suo", "sua", "suoi", "sue", "nostro", "nostra", "nostri", "nostre",
+    "vostro", "vostra", "vostri", "vostre",
+    "questo", "questa", "questi", "queste", "quello", "quella", "quelli", "quelle",
+    "è", "sono", "sei", "siamo", "siete", "era", "erano", "essere",
+    "ho", "hai", "ha", "abbiamo", "avete", "hanno", "avere",
+    "fa", "fai", "fare", "può", "puoi",
+    "non", "no", "così", "solo", "tutto", "tutta", "tutti", "tutte",
 }
 
 HOOK_WINDOW = 3.0        # seconds. Past this, the thumb has already decided.
@@ -44,7 +68,8 @@ ABSTRACT_RUN = 3         # beats in a row with nothing checkable in them.
 
 def words(text):
     # "$18,000" is one word when it is spoken, so it is one word here too.
-    return WORD_RE.findall(re.sub(r"(?<=\d),(?=\d)", "", text))
+    # Italian writes it "18.000", with a dot.
+    return WORD_RE.findall(re.sub(r"(?<=\d)[.,](?=\d)", "", text))
 
 
 def pretty(token):
