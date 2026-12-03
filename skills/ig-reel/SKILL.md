@@ -32,7 +32,10 @@ python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
 2. Read `hooks.json` in this folder. 26 formulas, each with a template, a filled
    example, the on-screen version, what it is for, and how it gets ruined.
    Four of them are in there because they kept turning up in real hooks, not
-   because they completed a pattern.
+   because they completed a pattern. When the user writes in Italian, write
+   from `template_it`, `example_it` and `on_screen_it` instead: the same
+   formula as an Italian creator says it. Do not translate the English
+   template, or the hook comes out as translated English.
 3. If the idea is thin, do not pad it. Ask one batched question: what happened,
    to whom, and what did it cost or return. A Reel needs one specific true
    thing. Get it before writing.
