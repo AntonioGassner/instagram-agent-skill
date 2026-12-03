@@ -7,6 +7,7 @@ check.py - the repository's checks, run before every commit.
 3. Every tool runs to the end on a sample input and prints valid JSON with --json.
    caption.py and detect.py exit 1 when a draft fails their verdict, so the exit
    code of a tool is not the test: a crash leaves no JSON on stdout.
+4. The test suite in tests/ passes. It pins what each tool prints today.
 
 Usage, from the repository root:
   python3 scripts/check.py
@@ -20,6 +21,7 @@ import os
 import py_compile
 import subprocess
 import sys
+import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -73,9 +75,14 @@ def main():
             tail = (run.stderr.strip().splitlines() or ["no output"])[-1]
             failures.append(f"smoke    {path}: exit {run.returncode}, {tail}")
 
+    suite = unittest.TestLoader().discover(os.path.join(ROOT, "tests"))
+    result = unittest.TextTestRunner(verbosity=1).run(suite)
+    for test, _ in result.failures + result.errors:
+        failures.append(f"test     {test.id()}")
+
     for line in failures:
         print("FAIL  " + line)
-    print(f"{'FAILED' if failures else 'PASSED'}: compile, json and smoke checks")
+    print(f"{'FAILED' if failures else 'PASSED'}: compile, json, smoke and test checks")
     return 1 if failures else 0
 
 
