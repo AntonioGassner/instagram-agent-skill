@@ -141,6 +141,13 @@ class ItalianDrafts(unittest.TestCase):
                          {"score": 0, "detail": "4 stock terms, 17.4 per 100 words (a 360 gradi, "
                                                 "cruciale, fondamentale, nell'era digitale)"})
 
+    def test_slop_density_counts_italian_stock_terms_typed_with_a_curly_apostrophe(self):
+        # A phone keyboard turns the elision apostrophe into ’; the term is the same.
+        r = panel("Nell’era digitale, ogni dettaglio del profilo conta. Una strategia "
+                  "all’avanguardia serve per crescere davvero. Lo scrivo prima di girare.\n")
+        self.assertEqual(r["checks"]["SLOP DENSITY"]["detail"],
+                         "2 stock terms, 9.5 per 100 words (all'avanguardia, nell'era digitale)")
+
     def test_the_panel_says_which_language_it_scored(self):
         self.assertEqual(panel(UMANO)["lang"], "it")
         self.assertEqual(panel(HUMAN)["lang"], "en")

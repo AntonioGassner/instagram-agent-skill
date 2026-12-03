@@ -135,6 +135,9 @@ def check_slop(text, lex, lang):
     w = words(text)
     if not w:
         return 50.0, "empty"
+    if lang == "it":
+        # Italian elides with an apostrophe a phone types as ’ ("nell’era digitale").
+        text = text.replace("’", "'")
     hits, found = 0, []
     for entry in stock_terms(lex, lang):
         n = len(term_pattern(entry["find"]).findall(text))
