@@ -36,14 +36,22 @@ import re
 import statistics
 import sys
 
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+# Italian port: every list below holds Italian next to English, and accented
+# letters and the euro sign count as part of a word.
+WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9$€%'’-]+")
 NUMBER_RE = re.compile(
-    r"\$\s?\d[\d,]*(?:\.\d+)?"                       # money, whole
+    r"[$€]\s?\d[\d,]*(?:\.\d+)?"                     # money, whole
     r"|\b\d[\d,]*(?:\.\d+)?\s?"                      # a figure, with or
     r"(?:%|k\b|x\b|hrs?\b|hours?\b|mins?\b|minutes?\b"  # without a unit
-    r"|days?\b|weeks?\b|months?\b|years?\b)?",
+    r"|days?\b|weeks?\b|months?\b|years?\b"
+    r"|€|euro\b|or[ae]\b|minut[oi]\b|giorn[oi]\b"    # Italian units
+    r"|settiman[ae]\b|mes[ei]\b|ann[oi]\b)?",
     re.IGNORECASE)
-PROPER_RE = re.compile(r"(?<!^)\b[A-Z][a-z]{2,}\b")
+PRICE_RE = re.compile(r"[$€]\s?\d|\d\s?(?:€|euro\b)", re.IGNORECASE)
+PROPER_RE = re.compile(r"(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b")
+# Italian elides articles and prepositions onto the next word: "l'errore",
+# "dell'anno", "un'ora". The word to look up is the part after the apostrophe.
+ELISION_RE = re.compile(r"^[a-zà-ÿ]{1,6}['’](?=[a-zà-ÿ0-9])")
 HASHTAG_RE = re.compile(r"(?:^|\s)#\w+")
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿]")
 
@@ -56,10 +64,21 @@ SPOKEN_NUMBERS = {
     "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty",
     "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
     "billion", "dozen", "half", "twice", "triple",
+    # Italian. "un/uno/una" are absent for the same reason as "one", and "sei"
+    # because it is "you are" far more often than it is six.
+    "due", "tre", "quattro", "cinque", "sette", "otto", "nove", "dieci",
+    "undici", "dodici", "quindici", "venti", "trenta", "quaranta",
+    "cinquanta", "sessanta", "settanta", "ottanta", "novanta", "cento",
+    "mille", "mila", "milione", "milioni", "miliardo", "miliardi", "dozzina",
+    "metà", "mezzo", "mezza", "doppio", "triplo",
 }
 MONEY_WORDS = {
     "dollars", "dollar", "bucks", "grand", "percent", "cents",
     "millionaire", "billionaire", "revenue", "profit", "salary", "rent",
+    # Italian
+    "euro", "dollari", "dollaro", "centesimi", "centesimo", "percento",
+    "milionario", "miliardario", "fatturato", "ricavi", "profitto",
+    "guadagno", "stipendio", "affitto",
 }
 
 # Words that put something on the line. A hook with none of these is a
@@ -76,6 +95,40 @@ STAKES = {
     "before", "until", "instead", "but", "except", "unless", "problem",
     "risk", "danger", "warning", "regret", "wish", "should", "shouldn't",
     "still", "already", "only", "without", "versus", "vs", "actually",
+    # Italian, in the same order as the English above
+    "smetti", "smettila", "smettete", "smettere", "smesso", "basta",
+    "fermati", "mai",
+    "sbagliato", "sbagliata", "sbagliati", "sbagli", "sbaglia", "sbagliando",
+    "errore", "errori", "sbaglio",
+    "perso", "persa", "persi", "perdi", "perde", "perdere", "perdendo",
+    "costa", "costano", "costato", "costata", "costo",
+    "rotto", "rotta", "rotti",
+    "fallito", "fallita", "fallimento", "fallire", "fallisce", "flop",
+    "nessuno", "non", "niente", "nulla",
+    "mollare", "mollato", "mollo",
+    "licenziato", "licenziata",
+    "cancellato", "cancella", "eliminato", "elimina",
+    "ucciso", "uccide", "uccidono",
+    "sostituito", "sostituisce",
+    "tagliato", "tagliati", "tagliare", "batte", "battuto",
+    "gratis", "gratuito", "gratuita", "pagato", "pagata", "addebitato",
+    "assunto", "assunta", "risparmiato", "risparmiati", "salvato",
+    "primo", "prima",
+    "bannato", "vietato", "vietata", "illegale", "peggiore", "peggio",
+    "odio", "odiavo", "odiato",
+    "sprecato", "sprecati", "spreco", "sprechi", "buttato", "buttati",
+    "truffa", "fregatura",
+    "bugia", "bugie", "mentito", "mentono", "verità",
+    "segreto", "segreti", "nascosto", "nascosta", "nascosti",
+    "rubato", "rubata",
+    "finché", "fino", "invece", "anziché", "ma", "però", "tranne", "eccetto",
+    "problema", "problemi",
+    "rischio", "rischi", "rischia", "pericolo", "pericoloso",
+    "attenzione", "occhio", "avviso",
+    "rimpianto", "pentito", "pentirai", "rimpiango",
+    "vorrei", "magari", "dovresti", "dovrei", "dovrebbe", "dovreste",
+    "ancora", "già", "solo", "soltanto", "unico", "unica", "senza",
+    "contro", "davvero", "veramente", "realmente", "realtà",
 }
 
 # Openers that spend the first second saying nothing.
@@ -86,6 +139,18 @@ WEAK_OPENERS = [
     "have you", "did you", "do you", "are you", "in this", "in today",
     "the thing", "a lot", "there is", "there are", "this is", "it is",
     "as a", "when it", "if you've", "you know",
+    # Italian. These are matched as prefixes of the first two words, so each
+    # one is long enough not to be the start of an unrelated word.
+    "allora", "dunque", "insomma", "ehi", "ciao", "salve",
+    "buongiorno", "buonasera", "ragazzi", "va bene", "benvenut",
+    "bentornat", "oggi", "praticamente", "in pratica", "onestamente",
+    "sinceramente", "ascolta", "sentite", "ehm", "cioè", "semplicemente",
+    "lasciami", "lasciate", "vi faccio", "ti faccio", "vi mostro",
+    "ti mostro", "volevo", "voglio", "uno dei", "una delle",
+    "hai mai", "avete mai", "sai che", "sapevi che", "lo sai", "sapete",
+    "in questo", "in questa", "nel video", "nel reel", "la cosa",
+    "un sacco", "c'è", "c’è", "ci sono", "questo è", "questa è", "è",
+    "in quanto", "come un", "quando si",
 ]
 
 # Imperatives that earn the front position.
@@ -93,14 +158,37 @@ IMPERATIVES = {
     "stop", "steal", "copy", "delete", "try", "watch", "read", "save",
     "use", "build", "make", "write", "send", "take", "start", "quit",
     "never", "always", "don't", "dont", "do", "put", "run", "check",
+    # Italian, "tu" and "voi" forms
+    "smetti", "smettila", "smettete", "basta", "ruba", "rubate", "copia",
+    "copiate", "cancella", "elimina", "prova", "provate", "guarda",
+    "guardate", "leggi", "leggete", "salva", "salvate", "usa", "usate",
+    "costruisci", "crea", "fai", "fate", "scrivi", "scrivete", "manda",
+    "mandate", "invia", "prendi", "prendete", "inizia", "iniziate",
+    "comincia", "molla", "mai", "sempre", "non", "metti", "mettete",
+    "esegui", "controlla", "controllate", "verifica",
 }
 
+# Who the line is aimed at. Italian drops the subject pronoun, so "scendi le
+# scale" speaks to the viewer with no word that says so: only explicit
+# pronouns, possessives and "ho/abbiamo" are caught.
+YOU_RE = re.compile(
+    r"\b(you|your|you're|youre|yourself"
+    r"|tu|te|ti|tuo|tua|tuoi|tue|voi|vi|vostro|vostra|vostri|vostre)\b")
+ME_RE = re.compile(
+    r"\b(i|my|me|we|our"
+    r"|io|mi|mio|mia|miei|mie|noi|nostro|nostra|nostri|nostre|ho|abbiamo)\b")
+
 DEALBREAKERS = [
-    (re.compile(r"(?i)^\s*(?:stop scrolling|don'?t scroll)"),
+    (re.compile(r"(?i)^\s*(?:stop scrolling|don'?t scroll"
+                r"|smetti di scrollare|non scrollare|ferma lo scroll|fermati un attimo)"),
      "Opens with \"stop scrolling\". Asking for attention proves you have not earned it."),
-    (re.compile(r"(?i)\b(?:in (?:this|today'?s) (?:video|reel)|i'?m going to show you|i'?ll show you how)\b"),
+    (re.compile(r"(?i)\b(?:in (?:this|today'?s) (?:video|reel)|i'?m going to show you|i'?ll show you how"
+                r"|in questo (?:video|reel)|nel (?:video|reel) di oggi"
+                r"|oggi (?:vi|ti) (?:parlo|spiego|mostro|faccio vedere)"
+                r"|(?:vi|ti) (?:mostro|spiego|faccio vedere) come)\b"),
      "Video preamble. Delete it and open on the payoff."),
-    (re.compile(r"(?i)^\s*(?:hey |hi |what'?s up |welcome )"),
+    (re.compile(r"(?i)^\s*(?:hey |hi |what'?s up |welcome "
+                r"|(?:ciao|salve|buongiorno|buonasera|ehi|benvenut\w+|bentornat\w+)\b)"),
      "Greeting. Nobody came to the feed to be greeted."),
     (HASHTAG_RE,
      "Hashtag in the hook. Hashtags belong at the bottom of the caption, if anywhere."),
@@ -115,7 +203,20 @@ def clamp(n):
 
 def words(text):
     # "$18,000" is one word when it is spoken, so it is one word here too.
-    return WORD_RE.findall(re.sub(r"(?<=\d),(?=\d)", "", text))
+    # Italian writes it "18.000 €", with a dot.
+    return WORD_RE.findall(re.sub(r"(?<=\d)[.,](?=\d)", "", text))
+
+
+LEXICON = STAKES | SPOKEN_NUMBERS | MONEY_WORDS | IMPERATIVES
+
+
+def lookup(token):
+    """The form of a word to look up in the lists: lowercase, and without an
+    elided Italian article in front ("l'errore" -> "errore")."""
+    t = token.lower().strip("'’")
+    if t in LEXICON:
+        return t
+    return ELISION_RE.sub("", t)
 
 
 def check_length(text):
@@ -139,7 +240,7 @@ def check_specificity(text):
     """One concrete thing beats three abstract ones."""
     nums = [n.strip() for n in NUMBER_RE.findall(text) if n.strip()]
     propers = set(PROPER_RE.findall(text))
-    low = [w.lower().strip("'’") for w in words(text)]
+    low = [lookup(w) for w in words(text)]
     spoken = [w for w in low if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
     hits = len(nums) + len(propers) + len(spoken)
     score = 15.0 if hits == 0 else clamp(45 + hits * 30)
@@ -150,10 +251,10 @@ def check_specificity(text):
 
 def check_stakes(text):
     """Tension, cost, negation. Something the viewer might lose."""
-    w = [x.lower().strip("'’") for x in words(text)]
+    w = [lookup(x) for x in words(text)]
     hits = [x for x in w if x in STAKES]
     markers = sorted(set(hits))
-    if re.search(r"\$\s?\d", text):
+    if PRICE_RE.search(text):
         markers.append("a price")
     n = len(markers)
     score = {0: 20.0, 1: 70.0}.get(n, 100.0)
@@ -176,7 +277,7 @@ def check_frontload(text):
             penalty, hit_opener = 30, weak
             break
     payload = None
-    for i, token in enumerate(low):
+    for i, token in enumerate(lookup(x) for x in w):
         if (token in STAKES or token in SPOKEN_NUMBERS or token in MONEY_WORDS
                 or NUMBER_RE.match(w[i]) or (i and PROPER_RE.match(w[i]))):
             payload = i
@@ -201,11 +302,11 @@ def check_address(text):
     """Aimed at one viewer, or floating in the air."""
     low = text.lower()
     w = [x.lower().strip("'’") for x in words(text)]
-    if re.search(r"\b(you|your|you're|youre|yourself)\b", low):
+    if YOU_RE.search(low):
         return 100.0, "speaks to the viewer"
     if w and w[0] in IMPERATIVES:
         return 90.0, f"imperative opener (\"{w[0]}\")"
-    if re.search(r"\b(i|my|me|we|our)\b", low):
+    if ME_RE.search(low):
         return 70.0, "first person, no viewer named"
     return 35.0, "third person, nobody in the room"
 
