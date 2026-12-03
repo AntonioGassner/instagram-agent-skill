@@ -2,6 +2,14 @@ import unittest
 
 from tool import run_json
 
+BATCH = (
+    "account\tfollowers\tmedian\tviews\thook\n"
+    "@big\t2,000,000\t500000\t400,000\tthe fastest way to grow on Instagram\n"
+    "@small\t4000\t1200\t400000\tnobody tells you your first 30 reels flop\n"
+    "@mid\t48000\t11000\t66000\tI lost $18,000 on one missing contract\n"
+    "@mid\t48000\t11000\t22000\tmy morning routine\n"
+    "@nobase\t\t\t9000\tsteal this caption template\n"
+)
 
 def swipe(tsv):
     return run_json("ig-viral/swipe.py", "-", stdin=tsv)
@@ -14,13 +22,7 @@ def ranking(result):
 class EnglishBatches(unittest.TestCase):
 
     def test_reels_rank_by_multiple_over_the_account_median(self):
-        a = swipe("account\tfollowers\tmedian\tviews\thook\n"
-                  "@big\t2,000,000\t500000\t400,000\tthe fastest way to grow on Instagram\n"
-                  "@small\t4000\t1200\t400000\tnobody tells you your first 30 reels flop\n"
-                  "@mid\t48000\t11000\t66000\tI lost $18,000 on one missing contract\n"
-                  "@mid\t48000\t11000\t22000\tmy morning routine\n"
-                  "@nobase\t\t\t9000\tsteal this caption template\n"
-                  "@noviews\t1000\t500\t\tstop posting at 9am\n")
+        a = swipe(BATCH + "@noviews\t1000\t500\t\tstop posting at 9am\n")
         self.assertEqual(a["baseline"], "account median")
         self.assertEqual((a["n"], a["accounts"]), (5, 4))
         self.assertEqual(ranking(a), [
@@ -34,12 +36,7 @@ class EnglishBatches(unittest.TestCase):
             (87.0, "STRONG"), (81.4, "STRONG"), (29.4, "WEAK"), (39.2, "WEAK"), (34.2, "WEAK")])
 
     def test_the_summary_compares_the_top_third_with_the_bottom_third(self):
-        a = swipe("account\tfollowers\tmedian\tviews\thook\n"
-                  "@big\t2,000,000\t500000\t400,000\tthe fastest way to grow on Instagram\n"
-                  "@small\t4000\t1200\t400000\tnobody tells you your first 30 reels flop\n"
-                  "@mid\t48000\t11000\t66000\tI lost $18,000 on one missing contract\n"
-                  "@mid\t48000\t11000\t22000\tmy morning routine\n"
-                  "@nobase\t\t\t9000\tsteal this caption template\n")
+        a = swipe(BATCH)
         self.assertEqual(a["top_formulas"], [["Nobody Tells You", 1]])
         self.assertEqual((a["top_hook_score"], a["bottom_hook_score"]), (87.0, 34.2))
         self.assertEqual((a["top_words"], a["bottom_words"]), (8, 4))
