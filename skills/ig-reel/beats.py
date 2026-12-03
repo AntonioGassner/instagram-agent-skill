@@ -73,7 +73,7 @@ ELISION_RE = re.compile(r"^([a-zà-ÿ]+)['’](?=[a-zà-ÿ0-9])")
 # A number written with separators, "18.000" or "$18,000", as the script wrote it.
 WRITTEN_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)+")
 
-HOOK_WINDOW = 3.0       # seconds. Past this, the thumb has already decided.
+HOOK_WINDOW = 3.0        # seconds. Past this, the thumb has already decided.
 MAX_BEAT = 4.0           # seconds on one idea with no change on screen.
 ABSTRACT_RUN = 3         # beats in a row with nothing checkable in them.
 
