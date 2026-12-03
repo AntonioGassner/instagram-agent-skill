@@ -28,6 +28,7 @@ Usage
   python3 hookscore.py --hook "I lost $18,000 on one missing contract."
   pbpaste | python3 hookscore.py -
   python3 hookscore.py hooks.txt --json
+  python3 hookscore.py hooks.txt --lang it    # read as Italian, not worked out
 """
 
 import argparse
@@ -48,10 +49,12 @@ NUMBER_RE = re.compile(
     r"|settiman[ae]\b|mes[ei]\b|ann[oi]\b)?",
     re.IGNORECASE)
 PRICE_RE = re.compile(r"[$€]\s?\d|\d\s?(?:€|euro\b)", re.IGNORECASE)
-PROPER_RE = re.compile(r"(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b")
+# A capital that opens a sentence is only grammar, not a name.
+PROPER_RE = re.compile(r"(?<![.!?…]\s)(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b")
 # Italian elides articles and prepositions onto the next word: "l'errore",
 # "dell'anno", "un'ora". The word to look up is the part after the apostrophe.
 ELISION_RE = re.compile(r"^[a-zà-ÿ]{1,6}['’](?=[a-zà-ÿ0-9])")
+SENTENCE_END_RE = re.compile(r"(?<=[.!?…])\s+")
 HASHTAG_RE = re.compile(r"(?:^|\s)#\w+")
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿]")
 
@@ -60,123 +63,175 @@ EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿]")
 # "one" and "first" are deliberately absent: they are filler far more often
 # than they are a quantity.
 SPOKEN_NUMBERS = {
-    "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-    "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty",
-    "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
-    "billion", "dozen", "half", "twice", "triple",
-    # Italian. "un/uno/una" are absent for the same reason as "one", and "sei"
-    # because it is "you are" far more often than it is six.
-    "due", "tre", "quattro", "cinque", "sette", "otto", "nove", "dieci",
-    "undici", "dodici", "quindici", "venti", "trenta", "quaranta",
-    "cinquanta", "sessanta", "settanta", "ottanta", "novanta", "cento",
-    "mille", "mila", "milione", "milioni", "miliardo", "miliardi", "dozzina",
-    "metà", "mezzo", "mezza", "doppio", "triplo",
+    "en": {
+        "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty",
+        "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
+        "billion", "dozen", "half", "twice", "triple",
+    },
+    # "un/uno/una" are absent for the same reason as "one", and "sei" because it
+    # is "you are" far more often than it is six.
+    "it": {
+        "due", "tre", "quattro", "cinque", "sette", "otto", "nove", "dieci",
+        "undici", "dodici", "quindici", "venti", "trenta", "quaranta",
+        "cinquanta", "sessanta", "settanta", "ottanta", "novanta", "cento",
+        "mille", "mila", "milione", "milioni", "miliardo", "miliardi", "dozzina",
+        "metà", "mezzo", "mezza", "doppio", "triplo",
+    },
 }
 MONEY_WORDS = {
-    "dollars", "dollar", "bucks", "grand", "percent", "cents",
-    "millionaire", "billionaire", "revenue", "profit", "salary", "rent",
-    # Italian
-    "euro", "dollari", "dollaro", "centesimi", "centesimo", "percento",
-    "milionario", "miliardario", "fatturato", "ricavi", "profitto",
-    "guadagno", "stipendio", "affitto",
+    "en": {
+        "dollars", "dollar", "bucks", "grand", "percent", "cents",
+        "millionaire", "billionaire", "revenue", "profit", "salary", "rent",
+        "euro",
+    },
+    "it": {
+        "euro", "dollari", "dollaro", "centesimi", "centesimo", "percento",
+        "milionario", "miliardario", "fatturato", "ricavi", "profitto",
+        "guadagno", "stipendio", "affitto",
+    },
 }
 
 # Words that put something on the line. A hook with none of these is a
 # statement; a hook with one is a reason to keep watching.
 STAKES = {
-    "stop", "never", "wrong", "mistake", "mistakes", "lost", "lose", "losing",
-    "cost", "costs", "broke", "broken", "failed", "failure", "fail", "nobody",
-    "no", "not", "don't", "dont", "doesn't", "didn't", "can't", "won't",
-    "quit", "quitting", "fired", "deleted", "delete", "killed", "kills", "kill",
-    "replaced", "replaces", "cut", "beat", "free", "paid", "charged", "hired",
-    "saved", "first",
-    "banned", "illegal", "worst", "hate", "hated", "wasted", "waste", "scam",
-    "lie", "lied", "lying", "truth", "secret", "hidden", "stole", "stolen",
-    "before", "until", "instead", "but", "except", "unless", "problem",
-    "risk", "danger", "warning", "regret", "wish", "should", "shouldn't",
-    "still", "already", "only", "without", "versus", "vs", "actually",
-    # Italian, in the same order as the English above
-    "smetti", "smettila", "smettete", "smettere", "smesso", "basta",
-    "fermati", "mai",
-    "sbagliato", "sbagliata", "sbagliati", "sbagli", "sbaglia", "sbagliando",
-    "errore", "errori", "sbaglio",
-    "perso", "persa", "persi", "perdi", "perde", "perdere", "perdendo",
-    "costa", "costano", "costato", "costata", "costo",
-    "rotto", "rotta", "rotti",
-    "fallito", "fallita", "fallimento", "fallire", "fallisce", "flop",
-    "nessuno", "non", "niente", "nulla",
-    "mollare", "mollato", "mollo",
-    "licenziato", "licenziata",
-    "cancellato", "cancella", "eliminato", "elimina",
-    "ucciso", "uccide", "uccidono",
-    "sostituito", "sostituisce",
-    "tagliato", "tagliati", "tagliare", "batte", "battuto",
-    "gratis", "gratuito", "gratuita", "pagato", "pagata", "addebitato",
-    "assunto", "assunta", "risparmiato", "risparmiati", "salvato",
-    "primo", "prima",
-    "bannato", "vietato", "vietata", "illegale", "peggiore", "peggio",
-    "odio", "odiavo", "odiato",
-    "sprecato", "sprecati", "spreco", "sprechi", "buttato", "buttati",
-    "truffa", "fregatura",
-    "bugia", "bugie", "mentito", "mentono", "verità",
-    "segreto", "segreti", "nascosto", "nascosta", "nascosti",
-    "rubato", "rubata",
-    "finché", "fino", "invece", "anziché", "ma", "però", "tranne", "eccetto",
-    "problema", "problemi",
-    "rischio", "rischi", "rischia", "pericolo", "pericoloso",
-    "attenzione", "occhio", "avviso",
-    "rimpianto", "pentito", "pentirai", "rimpiango",
-    "vorrei", "magari", "dovresti", "dovrei", "dovrebbe", "dovreste",
-    "ancora", "già", "solo", "soltanto", "unico", "unica", "senza",
-    "contro", "davvero", "veramente", "realmente", "realtà",
+    "en": {
+        "stop", "never", "wrong", "mistake", "mistakes", "lost", "lose", "losing",
+        "cost", "costs", "broke", "broken", "failed", "failure", "fail", "nobody",
+        "no", "not", "don't", "dont", "doesn't", "didn't", "can't", "won't",
+        "quit", "quitting", "fired", "deleted", "delete", "killed", "kills", "kill",
+        "replaced", "replaces", "cut", "beat", "free", "paid", "charged", "hired",
+        "saved", "first",
+        "banned", "illegal", "worst", "hate", "hated", "wasted", "waste", "scam",
+        "lie", "lied", "lying", "truth", "secret", "hidden", "stole", "stolen",
+        "before", "until", "instead", "but", "except", "unless", "problem",
+        "risk", "danger", "warning", "regret", "wish", "should", "shouldn't",
+        "still", "already", "only", "without", "versus", "vs", "actually", "flop",
+    },
+    # In the same order as the English above. "stop", "no" and "vs" are said in
+    # Italian too.
+    "it": {
+        "stop", "no", "vs",
+        "smetti", "smettila", "smettete", "smettere", "smesso", "basta",
+        "fermati", "mai",
+        "sbagliato", "sbagliata", "sbagliati", "sbagli", "sbaglia", "sbagliando",
+        "errore", "errori", "sbaglio",
+        "perso", "persa", "persi", "perdi", "perde", "perdere", "perdendo",
+        "costa", "costano", "costato", "costata", "costo",
+        "rotto", "rotta", "rotti",
+        "fallito", "fallita", "fallimento", "fallire", "fallisce", "flop",
+        "nessuno", "non", "niente", "nulla",
+        "mollare", "mollato", "mollo",
+        "licenziato", "licenziata",
+        "cancellato", "cancella", "eliminato", "elimina",
+        "ucciso", "uccide", "uccidono",
+        "sostituito", "sostituisce",
+        "tagliato", "tagliati", "tagliare", "batte", "battuto",
+        "gratis", "gratuito", "gratuita", "pagato", "pagata", "addebitato",
+        "assunto", "assunta", "risparmiato", "risparmiati", "salvato",
+        "primo", "prima",
+        "bannato", "vietato", "vietata", "illegale", "peggiore", "peggio",
+        "odio", "odiavo", "odiato",
+        "sprecato", "sprecati", "spreco", "sprechi", "buttato", "buttati",
+        "truffa", "fregatura",
+        "bugia", "bugie", "mentito", "mentono", "verità",
+        "segreto", "segreti", "nascosto", "nascosta", "nascosti",
+        "rubato", "rubata",
+        "finché", "fino", "invece", "anziché", "ma", "però", "tranne", "eccetto",
+        "problema", "problemi",
+        "rischio", "rischi", "rischia", "pericolo", "pericoloso",
+        "attenzione", "occhio", "avviso",
+        "rimpianto", "pentito", "pentirai", "rimpiango",
+        "vorrei", "magari", "dovresti", "dovrei", "dovrebbe", "dovreste",
+        "ancora", "già", "solo", "soltanto", "unico", "unica", "senza",
+        "contro", "davvero", "veramente", "realmente", "realtà",
+    },
 }
 
 # Openers that spend the first second saying nothing.
-WEAK_OPENERS = [
-    "so", "ok", "okay", "hey", "hi", "hello", "guys", "yo", "alright",
-    "welcome", "today", "basically", "honestly", "look", "listen", "um",
-    "just", "let", "lets", "let's", "i wanted", "i want", "one of",
-    "have you", "did you", "do you", "are you", "in this", "in today",
-    "the thing", "a lot", "there is", "there are", "this is", "it is",
-    "as a", "when it", "if you've", "you know",
-    # Italian. These are matched as prefixes of the first two words, so each
-    # one is long enough not to be the start of an unrelated word.
-    "allora", "dunque", "insomma", "ehi", "ciao", "salve",
-    "buongiorno", "buonasera", "ragazzi", "va bene", "benvenut",
-    "bentornat", "oggi", "praticamente", "in pratica", "onestamente",
-    "sinceramente", "ascolta", "sentite", "ehm", "cioè", "semplicemente",
-    "lasciami", "lasciate", "vi faccio", "ti faccio", "vi mostro",
-    "ti mostro", "volevo", "voglio", "uno dei", "una delle",
-    "hai mai", "avete mai", "sai che", "sapevi che", "lo sai", "sapete",
-    "in questo", "in questa", "nel video", "nel reel", "la cosa",
-    "un sacco", "c'è", "c’è", "ci sono", "questo è", "questa è", "è",
-    "in quanto", "come un", "quando si",
-]
+WEAK_OPENERS = {
+    "en": [
+        "so", "ok", "okay", "hey", "hi", "hello", "guys", "yo", "alright",
+        "welcome", "today", "basically", "honestly", "look", "listen", "um",
+        "just", "let", "lets", "let's", "i wanted", "i want", "one of",
+        "have you", "did you", "do you", "are you", "in this", "in today",
+        "the thing", "a lot", "there is", "there are", "this is", "it is",
+        "as a", "when it", "if you've", "you know",
+    ],
+    # These are matched as prefixes of the first two words, so each one is long
+    # enough not to be the start of an unrelated word.
+    "it": [
+        "ok", "okay", "hey",
+        "allora", "dunque", "insomma", "ehi", "ciao", "salve",
+        "buongiorno", "buonasera", "ragazzi", "va bene", "benvenut",
+        "bentornat", "oggi", "praticamente", "in pratica", "onestamente",
+        "sinceramente", "ascolta", "sentite", "ehm", "cioè", "semplicemente",
+        "lasciami", "lasciate", "vi faccio", "ti faccio", "vi mostro",
+        "ti mostro", "volevo", "voglio", "uno dei", "una delle",
+        "hai mai", "avete mai", "sai che", "sapevi che", "lo sai", "sapete",
+        "in questo", "in questa", "nel video", "nel reel", "la cosa",
+        "un sacco", "c'è", "c’è", "ci sono", "questo è", "questa è", "è",
+        "in quanto", "come un", "quando si",
+    ],
+}
 
 # Imperatives that earn the front position.
 IMPERATIVES = {
-    "stop", "steal", "copy", "delete", "try", "watch", "read", "save",
-    "use", "build", "make", "write", "send", "take", "start", "quit",
-    "never", "always", "don't", "dont", "do", "put", "run", "check",
-    # Italian, "tu" and "voi" forms
-    "smetti", "smettila", "smettete", "basta", "ruba", "rubate", "copia",
-    "copiate", "cancella", "elimina", "prova", "provate", "guarda",
-    "guardate", "leggi", "leggete", "salva", "salvate", "usa", "usate",
-    "costruisci", "crea", "fai", "fate", "scrivi", "scrivete", "manda",
-    "mandate", "invia", "prendi", "prendete", "inizia", "iniziate",
-    "comincia", "molla", "mai", "sempre", "non", "metti", "mettete",
-    "esegui", "controlla", "controllate", "verifica",
+    "en": {
+        "stop", "steal", "copy", "delete", "try", "watch", "read", "save",
+        "use", "build", "make", "write", "send", "take", "start", "quit",
+        "never", "always", "don't", "dont", "do", "put", "run", "check",
+    },
+    # "tu" and "voi" forms
+    "it": {
+        "stop",
+        "smetti", "smettila", "smettete", "basta", "ruba", "rubate", "copia",
+        "copiate", "cancella", "elimina", "prova", "provate", "guarda",
+        "guardate", "leggi", "leggete", "salva", "salvate", "usa", "usate",
+        "costruisci", "crea", "fai", "fate", "scrivi", "scrivete", "manda",
+        "mandate", "invia", "prendi", "prendete", "inizia", "iniziate",
+        "comincia", "molla", "mai", "sempre", "non", "metti", "mettete",
+        "esegui", "controlla", "controllate", "verifica", "ferma", "fermate",
+        "scendi", "scendete",
+    },
+}
+# Italian attaches pronouns to the imperative: "salvalo", "fermati", "mandamelo".
+CLITICS = ["mi", "ti", "ci", "vi", "lo", "la", "li", "le", "ne", "gli"] + [
+    a + b for a in ("me", "te", "ce", "ve", "glie") for b in ("lo", "la", "li", "le", "ne")]
+IMPERATIVE_FORMS = {
+    "en": IMPERATIVES["en"],
+    "it": IMPERATIVES["it"] | {v + c for v in IMPERATIVES["it"] for c in CLITICS},
 }
 
-# Who the line is aimed at. Italian drops the subject pronoun, so "scendi le
-# scale" speaks to the viewer with no word that says so: only explicit
-# pronouns, possessives and "ho/abbiamo" are caught.
-YOU_RE = re.compile(
-    r"\b(you|your|you're|youre|yourself"
-    r"|tu|te|ti|tuo|tua|tuoi|tue|voi|vi|vostro|vostra|vostri|vostre)\b")
-ME_RE = re.compile(
-    r"\b(i|my|me|we|our"
-    r"|io|mi|mio|mia|miei|mie|noi|nostro|nostra|nostri|nostre|ho|abbiamo)\b")
+# Who the line is aimed at: pronouns and possessives. Italian drops the subject
+# pronoun, so an Italian line may speak to the viewer through its verb alone,
+# which check_address reads from the imperative opening each sentence.
+YOU_RE = {
+    "en": re.compile(r"\b(you|your|you're|youre|yourself)\b"),
+    "it": re.compile(r"\b(tu|te|ti|tuo|tua|tuoi|tue|voi|vi|vostro|vostra|vostri|vostre)\b"),
+}
+ME_RE = {
+    "en": re.compile(r"\b(i|my|me|we|our)\b"),
+    "it": re.compile(r"\b(io|mi|mio|mia|miei|mie|noi|nostro|nostra|nostri|nostre"
+                     r"|ho|abbiamo)\b"),
+}
+
+# The language of a hook is worked out from its commonest function words, the
+# same list as ig-human/detect.py, and each list above applies only to hooks in
+# its own language. Words both languages use ("a", "in", "i", "come", "per",
+# "no") are left out of both.
+FUNCTION_WORDS = {
+    "en": {"the", "and", "of", "to", "is", "are", "was", "were", "it", "that", "this",
+           "with", "for", "on", "at", "by", "from", "you", "your", "my", "we", "our",
+           "be", "have", "has", "had", "not", "but", "or", "if", "what", "they", "he",
+           "she", "will", "would", "can", "just", "an"},
+    "it": {"il", "lo", "la", "gli", "le", "un", "una", "uno", "di", "del", "dello",
+           "della", "dei", "degli", "delle", "al", "allo", "alla", "ai", "agli", "alle",
+           "da", "dal", "dalla", "nel", "nella", "nei", "nelle", "su", "sul", "sulla",
+           "tra", "fra", "che", "e", "è", "non", "ma", "anche", "più", "perché", "questo",
+           "questa", "sono", "hai", "abbiamo", "se", "mi", "ti", "ci", "si", "io", "tu",
+           "noi", "voi", "mio", "tuo", "così"},
+}
 
 DEALBREAKERS = [
     (re.compile(r"(?i)^\s*(?:stop scrolling|don'?t scroll"
@@ -207,7 +262,24 @@ def words(text):
     return WORD_RE.findall(re.sub(r"(?<=\d)[.,](?=\d)", "", text))
 
 
-LEXICON = STAKES | SPOKEN_NUMBERS | MONEY_WORDS | IMPERATIVES
+def languages(text):
+    """The languages whose lists apply to the hook: the one with more function
+    words in it, or both when neither has more ("Fermati." has none)."""
+    w = [x.lower() for x in words(text)]
+    it = sum(x in FUNCTION_WORDS["it"] for x in w)
+    en = sum(x in FUNCTION_WORDS["en"] for x in w)
+    if it == en:
+        return ("en", "it")
+    return ("it",) if it > en else ("en",)
+
+
+def pick(table, langs):
+    """The entries of a per-language list that apply to `langs`."""
+    return [x for lang in langs for x in table[lang]]
+
+
+LEXICON = {w for table in (STAKES, SPOKEN_NUMBERS, MONEY_WORDS, IMPERATIVES)
+           for entries in table.values() for w in entries}
 
 
 def lookup(token):
@@ -236,12 +308,13 @@ def check_length(text):
     return clamp(score), f"{n} words, {chars} chars, ~{secs:.1f}s spoken (want 5-12 words)"
 
 
-def check_specificity(text):
+def check_specificity(text, langs):
     """One concrete thing beats three abstract ones."""
     nums = [n.strip() for n in NUMBER_RE.findall(text) if n.strip()]
     propers = set(PROPER_RE.findall(text))
     low = [lookup(w) for w in words(text)]
-    spoken = [w for w in low if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
+    concrete = set(pick(SPOKEN_NUMBERS, langs) + pick(MONEY_WORDS, langs))
+    spoken = [w for w in low if w in concrete]
     hits = len(nums) + len(propers) + len(spoken)
     score = 15.0 if hits == 0 else clamp(45 + hits * 30)
     found = ", ".join(nums[:2] + sorted(propers)[:2] + spoken[:2])
@@ -249,10 +322,11 @@ def check_specificity(text):
                    " - no number, no name, nothing checkable"))
 
 
-def check_stakes(text):
+def check_stakes(text, langs):
     """Tension, cost, negation. Something the viewer might lose."""
     w = [lookup(x) for x in words(text)]
-    hits = [x for x in w if x in STAKES]
+    stakes = set(pick(STAKES, langs))
+    hits = [x for x in w if x in stakes]
     markers = sorted(set(hits))
     if PRICE_RE.search(text):
         markers.append("a price")
@@ -263,7 +337,7 @@ def check_stakes(text):
     return clamp(score), detail
 
 
-def check_frontload(text):
+def check_frontload(text, langs):
     """The interesting word cannot be in position nine."""
     w = words(text)
     if not w:
@@ -272,14 +346,15 @@ def check_frontload(text):
     opener = " ".join(low[:2])
     penalty = 0
     hit_opener = None
-    for weak in WEAK_OPENERS:
+    for weak in pick(WEAK_OPENERS, langs):
         if opener.startswith(weak) or low[0] == weak:
             penalty, hit_opener = 30, weak
             break
     payload = None
+    words_of_note = set(pick(STAKES, langs) + pick(SPOKEN_NUMBERS, langs)
+                        + pick(MONEY_WORDS, langs))
     for i, token in enumerate(lookup(x) for x in w):
-        if (token in STAKES or token in SPOKEN_NUMBERS or token in MONEY_WORDS
-                or NUMBER_RE.match(w[i]) or (i and PROPER_RE.match(w[i]))):
+        if (token in words_of_note or NUMBER_RE.match(w[i]) or (i and PROPER_RE.match(w[i]))):
             payload = i
             break
     if payload is None:
@@ -298,15 +373,26 @@ def check_frontload(text):
     return clamp(base - penalty), detail
 
 
-def check_address(text):
+def sentence_openers(text):
+    """The first word of each sentence in the hook, lowercase."""
+    firsts = [words(s)[:1] for s in SENTENCE_END_RE.split(text)]
+    return [w[0].lower().strip("'’") for w in firsts if w]
+
+
+def check_address(text, langs):
     """Aimed at one viewer, or floating in the air."""
     low = text.lower()
-    w = [x.lower().strip("'’") for x in words(text)]
-    if YOU_RE.search(low):
+    if any(YOU_RE[lang].search(low) for lang in langs):
         return 100.0, "speaks to the viewer"
-    if w and w[0] in IMPERATIVES:
-        return 90.0, f"imperative opener (\"{w[0]}\")"
-    if ME_RE.search(low):
+    openers = sentence_openers(text)
+    for lang in langs:
+        # An Italian imperative is the viewer's verb wherever its sentence sits;
+        # English names the viewer and is read on its first word only.
+        heads = openers if lang == "it" else openers[:1]
+        hit = next((o for o in heads if o in IMPERATIVE_FORMS[lang]), None)
+        if hit:
+            return 90.0, f"imperative opener (\"{hit}\")"
+    if any(ME_RE[lang].search(low) for lang in langs):
         return 70.0, "first person, no viewer named"
     return 35.0, "third person, nobody in the room"
 
@@ -314,13 +400,16 @@ def check_address(text):
 CHECKS = ["LENGTH", "SPECIFICITY", "STAKES", "FRONTLOAD", "ADDRESS"]
 
 
-def run(text):
+def run(text, lang=None):
+    """Score one hook. `lang` ("it" or "en") overrides the language worked out
+    from the hook."""
+    langs = (lang,) if lang else languages(text)
     results = {
         "LENGTH": check_length(text),
-        "SPECIFICITY": check_specificity(text),
-        "STAKES": check_stakes(text),
-        "FRONTLOAD": check_frontload(text),
-        "ADDRESS": check_address(text),
+        "SPECIFICITY": check_specificity(text, langs),
+        "STAKES": check_stakes(text, langs),
+        "FRONTLOAD": check_frontload(text, langs),
+        "ADDRESS": check_address(text, langs),
     }
     flags = [msg for pattern, msg in DEALBREAKERS if pattern.search(text)]
     scores = [results[c][0] for c in CHECKS]
@@ -374,6 +463,8 @@ def main():
     ap.add_argument("input", nargs="?", default="-", help="file with one hook per line, or -")
     ap.add_argument("--hook", help="score a single hook given on the command line")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--lang", choices=["it", "en"],
+                    help="score as Italian or English (default: worked out from each hook)")
     args = ap.parse_args()
 
     if args.hook:
@@ -387,7 +478,7 @@ def main():
 
     payload = []
     for line in lines:
-        results, overall, verdict, flags = run(line)
+        results, overall, verdict, flags = run(line, args.lang)
         payload.append({
             "hook": line,
             "checks": {k: {"score": round(v[0], 1), "detail": v[1]} for k, v in results.items()},
@@ -402,7 +493,7 @@ def main():
         return
 
     if len(payload) == 1:
-        results, overall, verdict, flags = run(lines[0])
+        results, overall, verdict, flags = run(lines[0], args.lang)
         render_one(lines[0], results, overall, verdict, flags)
     else:
         render_table(sorted(payload, key=lambda r: -r["score"]))

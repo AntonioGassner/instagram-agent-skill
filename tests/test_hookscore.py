@@ -60,6 +60,79 @@ class EnglishHooks(unittest.TestCase):
         ])
 
 
+class NamesInTheHook(unittest.TestCase):
+
+    def test_a_capital_that_opens_a_sentence_is_not_a_name(self):
+        r = score("Da 2 settimane ti fa male il ginocchio? Non sta passando.")
+        self.assertEqual(r["checks"]["SPECIFICITY"],
+                         {"score": 75, "detail": "1 concrete marker(s): 2 settimane"})
+
+    def test_an_english_second_sentence_adds_no_name(self):
+        # The hooks.json example for "contrarian". It counted the second "You" as a
+        # name and scored 76.5 STRONG before the fix.
+        r = score("You do not need a niche. You need one person you can name.")
+        self.assertEqual(check_scores(r), {"LENGTH": 89, "SPECIFICITY": 15, "STAKES": 70,
+                                           "FRONTLOAD": 70, "ADDRESS": 100})
+        self.assertEqual(r["score"], 47.3)
+        self.assertEqual(r["verdict"], "WEAK")
+
+    def test_a_capital_in_the_middle_of_a_sentence_is_a_name(self):
+        r = score("My knee hurts. I sent Sarah the wrong scan.")
+        self.assertEqual(r["checks"]["SPECIFICITY"],
+                         {"score": 75, "detail": "1 concrete marker(s): Sarah"})
+
+
+class LanguageOfTheHook(unittest.TestCase):
+
+    def test_an_italian_number_word_is_not_a_number_in_english(self):
+        r = score("The rent is due")
+        self.assertEqual(r["checks"]["SPECIFICITY"],
+                         {"score": 75, "detail": "1 concrete marker(s): rent"})
+
+    def test_an_italian_number_word_is_a_number_in_italian(self):
+        r = score("Due errori che fai")
+        self.assertEqual(r["checks"]["SPECIFICITY"],
+                         {"score": 75, "detail": "1 concrete marker(s): due"})
+
+    def test_an_english_word_is_not_a_stake_in_italian(self):
+        # "free" puts something on the line in English only; "gratis" is the Italian.
+        r = score("Il corso free che uso da un anno")
+        self.assertEqual(r["checks"]["STAKES"],
+                         {"score": 20, "detail": "0 tension marker(s) - nothing is at stake "
+                                                 "in this line"})
+
+    def test_lang_overrides_the_language_worked_out_from_the_hook(self):
+        r = run_json("ig-reel/hookscore.py", "--hook", "Fermati.", "--lang", "en")
+        self.assertEqual(r["checks"]["ADDRESS"],
+                         {"score": 35, "detail": "third person, nobody in the room"})
+
+
+class ItalianImperatives(unittest.TestCase):
+
+    def test_an_imperative_with_an_attached_pronoun_speaks_to_the_viewer(self):
+        r = score("Salvalo prima di girare.")
+        self.assertEqual(r["checks"]["ADDRESS"],
+                         {"score": 90, "detail": "imperative opener (\"salvalo\")"})
+
+    def test_the_hooks_named_in_the_issue_speak_to_the_viewer(self):
+        for hook, verb in [("Fermati.", "fermati"),
+                           ("Scendi le scale di lato.", "scendi"),
+                           ("Mandalo a chi corre ogni mattina.", "mandalo")]:
+            with self.subTest(hook=hook):
+                self.assertEqual(score(hook)["checks"]["ADDRESS"],
+                                 {"score": 90, "detail": f"imperative opener (\"{verb}\")"})
+
+    def test_an_imperative_opening_a_later_sentence_speaks_to_the_viewer(self):
+        r = score("La rampa sembra facile. Guardala bene.")
+        self.assertEqual(r["checks"]["ADDRESS"],
+                         {"score": 90, "detail": "imperative opener (\"guardala\")"})
+
+    def test_an_italian_hook_in_the_third_person_speaks_to_nobody(self):
+        r = score("Il ginocchio fa male da due settimane. Il medico dice di aspettare.")
+        self.assertEqual(r["checks"]["ADDRESS"],
+                         {"score": 35, "detail": "third person, nobody in the room"})
+
+
 class ItalianHooks(unittest.TestCase):
 
     def test_a_number_a_negation_and_ti_score_strong(self):
