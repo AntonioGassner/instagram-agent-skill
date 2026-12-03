@@ -51,6 +51,9 @@ NUMBER_RE = re.compile(
 PRICE_RE = re.compile(r"[$€]\s?\d|\d\s?(?:€|euro\b)", re.IGNORECASE)
 # A capital that opens a sentence is only grammar, not a name.
 PROPER_RE = re.compile(r"(?<![.!?…]\s)(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b")
+# What stands before a word that opens a sentence inside the hook: the end of the
+# last one, a closing quote, any spaces, an opening quote ('on camera." Fine.').
+AFTER_SENTENCE_END_RE = re.compile(r"[.!?…][\"'’”»)\]]*\s+[\"'‘“«(\[]*$")
 # Italian elides articles and prepositions onto the next word: "l'errore",
 # "dell'anno", "un'ora". The word to look up is the part after the apostrophe.
 ELISION_RE = re.compile(r"^[a-zà-ÿ]{1,6}['’](?=[a-zà-ÿ0-9])")
@@ -202,6 +205,11 @@ IMPERATIVE_FORMS = {
     "en": IMPERATIVES["en"],
     "it": IMPERATIVES["it"] | {v + c for v in IMPERATIVES["it"] for c in CLITICS},
 }
+# "non", "mai" and "sempre" give an order only before an infinitive ("Non farlo",
+# "Mai usare il ghiaccio"). Before any other verb they describe someone else
+# ("Non passa", "Mai successo"), and the hook stays in the third person.
+BEFORE_INFINITIVE = {"non", "mai", "sempre"}
+INFINITIVE_RE = re.compile(r"(?:are|ere|ire|rre|(?:ar|er|ir|rr)(?:%s))$" % "|".join(CLITICS))
 
 # Who the line is aimed at: pronouns and possessives. Italian drops the subject
 # pronoun, so an Italian line may speak to the viewer through its verb alone,
@@ -311,7 +319,8 @@ def check_length(text):
 def check_specificity(text, langs):
     """One concrete thing beats three abstract ones."""
     nums = [n.strip() for n in NUMBER_RE.findall(text) if n.strip()]
-    propers = set(PROPER_RE.findall(text))
+    propers = {m.group() for m in PROPER_RE.finditer(text)
+               if not AFTER_SENTENCE_END_RE.search(text[:m.start()])}
     low = [lookup(w) for w in words(text)]
     concrete = set(pick(SPOKEN_NUMBERS, langs) + pick(MONEY_WORDS, langs))
     spoken = [w for w in low if w in concrete]
@@ -374,9 +383,22 @@ def check_frontload(text, langs):
 
 
 def sentence_openers(text):
-    """The first word of each sentence in the hook, lowercase."""
-    firsts = [words(s)[:1] for s in SENTENCE_END_RE.split(text)]
-    return [w[0].lower().strip("'’") for w in firsts if w]
+    """The first word of each sentence in the hook, lowercase, paired with the
+    word after it once unattached pronouns are skipped ("" when there is none)."""
+    openers = []
+    for sentence in SENTENCE_END_RE.split(text):
+        w = [x.lower().strip("'’") for x in words(sentence)]
+        if w:
+            openers.append((w[0], next((x for x in w[1:] if x not in CLITICS), "")))
+    return openers
+
+
+def italian_imperative(opener, following):
+    """True when a sentence that opens on `opener`, followed by `following`,
+    gives the viewer an order in Italian."""
+    if opener not in IMPERATIVE_FORMS["it"]:
+        return False
+    return opener not in BEFORE_INFINITIVE or bool(INFINITIVE_RE.search(following))
 
 
 def check_address(text, langs):
@@ -388,8 +410,10 @@ def check_address(text, langs):
     for lang in langs:
         # An Italian imperative is the viewer's verb wherever its sentence sits;
         # English names the viewer and is read on its first word only.
-        heads = openers if lang == "it" else openers[:1]
-        hit = next((o for o in heads if o in IMPERATIVE_FORMS[lang]), None)
+        if lang == "it":
+            hit = next((o for o, f in openers if italian_imperative(o, f)), None)
+        else:
+            hit = next((o for o, _ in openers[:1] if o in IMPERATIVE_FORMS["en"]), None)
         if hit:
             return 90.0, f"imperative opener (\"{hit}\")"
     if any(ME_RE[lang].search(low) for lang in langs):

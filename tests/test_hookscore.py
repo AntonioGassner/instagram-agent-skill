@@ -76,6 +76,22 @@ class NamesInTheHook(unittest.TestCase):
         self.assertEqual(r["score"], 47.3)
         self.assertEqual(r["verdict"], "WEAK")
 
+    def test_a_capital_after_a_closing_quote_is_not_a_name(self):
+        # The hooks.json example for "objection": "Fine" and "Here" open sentences.
+        # It counted "Fine" as a name and scored 64.3 OK before this fix.
+        r = score("\"I don't want to be on camera.\" Fine. Here is the faceless version "
+                  "that still sells.")
+        self.assertEqual(r["checks"]["SPECIFICITY"],
+                         {"score": 15, "detail": "0 concrete marker(s) - no number, no name, "
+                                                 "nothing checkable"})
+        self.assertEqual(r["score"], 45.5)
+        self.assertEqual(r["verdict"], "WEAK")
+
+    def test_a_capital_after_a_sentence_end_and_two_spaces_is_not_a_name(self):
+        r = score("Ho visto Marco ieri.  Poi Luca.")
+        self.assertEqual(r["checks"]["SPECIFICITY"],
+                         {"score": 100, "detail": "2 concrete marker(s): Luca, Marco"})
+
     def test_a_capital_in_the_middle_of_a_sentence_is_a_name(self):
         r = score("My knee hurts. I sent Sarah the wrong scan.")
         self.assertEqual(r["checks"]["SPECIFICITY"],
@@ -126,6 +142,22 @@ class ItalianImperatives(unittest.TestCase):
         r = score("La rampa sembra facile. Guardala bene.")
         self.assertEqual(r["checks"]["ADDRESS"],
                          {"score": 90, "detail": "imperative opener (\"guardala\")"})
+
+    def test_a_negation_before_a_finite_verb_is_not_an_imperative(self):
+        for hook in ["Il ginocchio fa male da due settimane. Non passa.",
+                     "Il ginocchio fa male. Mai successo prima.",
+                     "Non sta passando."]:
+            with self.subTest(hook=hook):
+                self.assertEqual(score(hook)["checks"]["ADDRESS"],
+                                 {"score": 35, "detail": "third person, nobody in the room"})
+
+    def test_a_negation_before_an_infinitive_speaks_to_the_viewer(self):
+        for hook, word in [("Il ginocchio fa male. Mai usare il ghiaccio.", "mai"),
+                           ("Non lo fare.", "non"),
+                           ("Non farlo prima di girare.", "non")]:
+            with self.subTest(hook=hook):
+                self.assertEqual(score(hook)["checks"]["ADDRESS"],
+                                 {"score": 90, "detail": f"imperative opener (\"{word}\")"})
 
     def test_an_italian_hook_in_the_third_person_speaks_to_nobody(self):
         r = score("Il ginocchio fa male da due settimane. Il medico dice di aspettare.")
