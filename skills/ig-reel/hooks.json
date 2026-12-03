@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "note": "26 hook formulas for Reels. A Reel has two hooks that fire at the same time and they are not the same sentence: the first thing you say, and the first thing on screen. The spoken hook has about two seconds. The on-screen hook has about one, because it is read before it is heard. Every formula here carries a template, a filled example, the on-screen version, what it is for, and the way it usually gets ruined. Each formula also carries a `match` regex, so the same vocabulary can name a hook found in the wild and not only write a new one. Walk them in `classify_order`, which is most specific first, case-insensitive.",
+  "note": "26 hook formulas for Reels. A Reel has two hooks that fire at the same time and they are not the same sentence: the first thing you say, and the first thing on screen. The spoken hook has about two seconds. The on-screen hook has about one, because it is read before it is heard. Every formula here carries a template, a filled example, the on-screen version, what it is for, and the way it usually gets ruined. Each formula also carries a `match` regex, so the same vocabulary can name a hook found in the wild and not only write a new one, and a `match_it` regex for the same shape as Italians say it. Walk them in `classify_order`, which is most specific first, case-insensitive, and try both regexes of each formula before moving to the next.",
   "rules": [
     "Write the spoken line and the on-screen line separately. On screen is the shorter, blunter one, six words or fewer, no punctuation it does not need.",
     "No setup. The video starts at the sentence you would normally reach at second six.",
@@ -18,7 +18,8 @@
       "on_screen": "$18,000 MISTAKE",
       "best_for": "Trust, fast. People finish the videos where you are the one who looks bad.",
       "trap": "A fake cost. 'It cost me my peace of mind' is not a number and everybody can hear that.",
-      "match": "\\$\\s?\\d[\\d,]*\\s+(?:is|was) what\\b|\\bcost (?:me|us|him|her|them)\\b|\\blost\\b[^.!?]{0,20}\\$\\s?\\d"
+      "match": "\\$\\s?\\d[\\d,]*\\s+(?:is|was) what\\b|\\bcost (?:me|us|him|her|them)\\b|\\blost\\b[^.!?]{0,20}\\$\\s?\\d",
+      "match_it": "(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))[^.!?]{0,12}?\\b(?:è|era|sono|erano) quello che\\b|\\b(?:mi|ci|ti|vi|gli|le) (?:è|sono) costat[oaie]\\b|\\b(?:mi|ci|ti|vi|gli|le) cost(?:ò|arono)\\b|\\b(?:ho|abbiamo|ha|hanno) perso\\b[^.!?]{0,30}?(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))"
     },
     {
       "id": 2,
@@ -28,7 +29,8 @@
       "on_screen": "STOP POSTING DAILY",
       "best_for": "Saves and arguments. The imperative gets attention that a statement does not.",
       "trap": "Telling people to stop doing something nobody does. The habit has to be one the viewer recognises in themselves.",
-      "match": "^\\s*(?:stop|quit|never|don'?t|dont|please)\\b[^.!?]{0,30}\\b(?:do|be|make|buy|use|start|say|post|send|take|charge)?\\b|\\b(?:do not|don'?t|dont|never) (?:do|be|make|buy|use|start|say|post|take)\\b|\\bquit your\\b"
+      "match": "^\\s*(?:stop|quit|never|don'?t|dont|please)\\b[^.!?]{0,30}\\b(?:do|be|make|buy|use|start|say|post|send|take|charge)?\\b|\\b(?:do not|don'?t|dont|never) (?:do|be|make|buy|use|start|say|post|take)\\b|\\bquit your\\b",
+      "match_it": "^\\s*(?:smetti|smettila|smettete|smettetela)\\b|^\\s*mai\\s+\\w+(?:are|ere|ire)\\b|^\\s*basta\\s+(?:con\\b|\\w+(?:are|ere|ire)\\b)|^\\s*non\\s+\\w+(?:are|ere|ire)(?:l[oaie]|ne|ci|ti|vi|si)?\\b|\\bnon\\s+(?:fare|farlo|comprare|usare|postare|dire|mandare|iniziare|prendere|pagare)\\b|\\b(?:fai|fate)\\s+invece\\b"
     },
     {
       "id": 3,
@@ -38,7 +40,8 @@
       "on_screen": "YOUR FIRST 30 WILL FLOP",
       "best_for": "New audiences. It positions you as the person who says the quiet part.",
       "trap": "Picking a truth everybody already says. If the comments are agreeing before you finish, it was not a secret.",
-      "match": "\\b(?:nobody|no one|nobody ever)\\s+(?:ever\\s+)?(?:tells|told|talks|talked|says|said|mentions|teaches)\\b|\\bwhat (?:nobody|no one) (?:tells|says)\\b"
+      "match": "\\b(?:nobody|no one|nobody ever)\\s+(?:ever\\s+)?(?:tells|told|talks|talked|says|said|mentions|teaches)\\b|\\bwhat (?:nobody|no one) (?:tells|says)\\b",
+      "match_it": "\\bnessuno\\s+(?:mai\\s+)?(?:(?:ti|vi|ci|mi|te\\s+lo|ve\\s+lo|ce\\s+lo|me\\s+lo|ne)\\s+)?(?:(?:ha|aveva)\\s+(?:mai\\s+)?)?(?:dice|dicono|detto|diceva|parla|parlato|racconta|raccontato|spiega|spiegato|insegna|insegnato)\\b"
     },
     {
       "id": 4,
@@ -48,7 +51,8 @@
       "on_screen": "$2,000 -> $12",
       "best_for": "Demos and tool videos. The price gap does the work.",
       "trap": "Overstating the replacement. If it replaced 60% of the job, say 60%, or the comments will say it for you.",
-      "match": "\\breplaced?\\b[^.!?]*\\$\\s?\\d|\\$\\s?\\d[^.!?]*\\breplaced?\\b|\\binstead of (?:paying|hiring)\\b"
+      "match": "\\breplaced?\\b[^.!?]*\\$\\s?\\d|\\$\\s?\\d[^.!?]*\\breplaced?\\b|\\binstead of (?:paying|hiring)\\b",
+      "match_it": "\\b(?:sostituit[oaie]|rimpiazzat[oaie]|sostituisce|sostituiscono)\\b[^.!?]*(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))|(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))[^.!?]*\\b(?:sostituit[oaie]|rimpiazzat[oaie]|sostituisce|sostituiscono)\\b|\\b(?:invece di|al posto di) (?:pagare|assumere)\\b"
     },
     {
       "id": 5,
@@ -58,7 +62,8 @@
       "on_screen": "5 HOURS -> 20 MIN",
       "best_for": "Process videos where the payoff is speed. Reads instantly on screen.",
       "trap": "A ratio nobody believes. 40 hours to 4 seconds gets treated as a lie even when it is true.",
-      "match": "\\bused to take\\b|\\bnow (?:it )?(?:only )?takes?\\b|\\btakes? (?:me )?\\d+\\s*(?:sec|second|min|minute|hour|hr)"
+      "match": "\\bused to take\\b|\\bnow (?:it )?(?:only )?takes?\\b|\\btakes? (?:me )?\\d+\\s*(?:sec|second|min|minute|hour|hr)",
+      "match_it": "\\bci\\s+mettev(?:o|i|a|amo|ate|ano)\\b|\\bmi\\s+(?:servivano|serviva|ci\\s+volevano|ci\\s+voleva)\\b|\\b(?:ora|adesso|oggi)\\s+(?:ci\\s+)?(?:metto|mettiamo|bastano)\\b|\\bci\\s+(?:metto|vogliono|vuole)\\s+(?:solo\\s+|appena\\s+)?\\d+\\s*(?:sec|min|or[ae]\\b|giorn)"
     },
     {
       "id": 6,
@@ -68,7 +73,8 @@
       "on_screen": "60 DAYS. REAL NUMBERS.",
       "best_for": "Experiments. Pairs with a screen recording of the real dashboard, which is the whole value.",
       "trap": "Not showing the screen. A numbers video with no screen recording is a numbers claim.",
-      "match": "\\bi\\s+\\w+(?:ed)?\\s+[^.!?]{0,30}\\bfor\\s+\\d+\\s+(?:days?|weeks?|months?|years?)\\b|\\bhere (?:are|is) (?:the|my)\\b[^.!?]*\\bnumbers\\b|\\bwe(?:'ll| will)? do \\$\\s?\\d"
+      "match": "\\bi\\s+\\w+(?:ed)?\\s+[^.!?]{0,30}\\bfor\\s+\\d+\\s+(?:days?|weeks?|months?|years?)\\b|\\bhere (?:are|is) (?:the|my)\\b[^.!?]*\\bnumbers\\b|\\bwe(?:'ll| will)? do \\$\\s?\\d",
+      "match_it": "\\b(?:ho|abbiamo)\\s+\\w+(?:at|ut|it|t|s)[oaie]\\b[^.!?]{0,40}?\\bper\\s+\\d+\\s+(?:giorni|settimane|mesi|anni)\\b|\\becco\\s+i\\s+(?:miei\\s+|nostri\\s+)?numeri\\b|\\bi\\s+numeri\\s+(?:veri|reali)\\b"
     },
     {
       "id": 7,
@@ -78,7 +84,8 @@
       "on_screen": "YOUR CAPTIONS ARE CUT",
       "best_for": "Teaching. The 'not your fault' half stops it reading as an insult, which is what kills this one.",
       "trap": "Skipping the absolution. 'You are doing it wrong' on its own makes people leave rather than learn.",
-      "match": "\\b(?:big(?:gest)?|common|the) mistake\\b|\\bmistake (?:that|people|i)\\b|\\byou'?(?:re| are) doing\\b[^.!?]*\\bwrong\\b|\\bdoing (?:it|this) wrong\\b"
+      "match": "\\b(?:big(?:gest)?|common|the) mistake\\b|\\bmistake (?:that|people|i)\\b|\\byou'?(?:re| are) doing\\b[^.!?]*\\bwrong\\b|\\bdoing (?:it|this) wrong\\b",
+      "match_it": "\\berror[ei]\\s+(?:che|comun[ei]|più)\\b|\\b(?:grande|grave|comune|primo|peggior[ei]?|classico) errore\\b|\\b(?:stai|state|stiamo|stanno)\\s+(?:\\w+\\s+)?sbagliando\\b|\\b(?:stai|state) facendo\\b[^.!?]*\\b(?:male|sbagliato)\\b"
     },
     {
       "id": 8,
@@ -88,7 +95,8 @@
       "on_screen": "6 YEARS INSIDE",
       "best_for": "Authority without a credential slide. Works only if the years are real.",
       "trap": "Promising a secret and delivering the brochure. The comments are merciless about this one.",
-      "match": "\\bi (?:spent|worked|ran|was|have been)\\b[^.!?]*\\b\\d+\\s*\\+?\\s*years?\\b|\\bwe never (?:told|said|showed)\\b|\\bnobody (?:puts|tells you about)\\b|\\bi (?:sell|sold|run)\\b[^.!?]*\\$\\s?\\d"
+      "match": "\\bi (?:spent|worked|ran|was|have been)\\b[^.!?]*\\b\\d+\\s*\\+?\\s*years?\\b|\\bwe never (?:told|said|showed)\\b|\\bnobody (?:puts|tells you about)\\b|\\bi (?:sell|sold|run)\\b[^.!?]*\\$\\s?\\d",
+      "match_it": "\\b(?:ho|abbiamo)\\s+(?:passato|lavorato|fatto|venduto|gestito|insegnato|trascorso)\\b[^.!?]{0,30}?\\b(?:\\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|trenta)\\s+anni\\b|\\bsono\\s+stat[oaie]\\b[^.!?]{0,30}?\\b(?:\\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|trenta)\\s+anni\\b|\\bnon\\s+(?:\\w+\\s+)?(?:dicevamo|dicevano|mostravamo)\\b|\\b(?:dicevamo|dicevano|mostravamo)\\s+mai\\b|\\b(?:vendo|vendevo|ho\\s+venduto|gestisco|gestivo)\\b[^.!?]*(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))"
     },
     {
       "id": 9,
@@ -98,7 +106,8 @@
       "on_screen": "STEAL THIS",
       "best_for": "Saves and sends, which are the two metrics that move reach the most.",
       "trap": "The artifact not being on screen. If they cannot screenshot it, there is nothing to steal.",
-      "match": "^\\s*steal\\b|\\bsteal (?:this|these|my)\\b|^\\s*(?:here'?s|this is) (?:the|my) (?:exact|literal)\\b"
+      "match": "^\\s*steal\\b|\\bsteal (?:this|these|my)\\b|^\\s*(?:here'?s|this is) (?:the|my) (?:exact|literal)\\b",
+      "match_it": "^\\s*(?:ruba|rubate|copia|copiate)\\b|\\b(?:ruba|rubate|rubatevi|rubati|copia|copiate|copiatevi)\\s+(?:questo|questa|questi|queste|il mio|la mia|i miei|le mie)\\b|^\\s*(?:ecco|questo è|questa è)\\b[^.!?]{0,25}\\besatt[oaie]\\b"
     },
     {
       "id": 10,
@@ -108,7 +117,8 @@
       "on_screen": "VIEWS BUT NO FOLLOWERS?",
       "best_for": "Qualifying hard. Fewer people stay, and the ones who do are the ones who buy.",
       "trap": "A situation so broad it qualifies nobody. 'If you want to grow' is not a situation.",
-      "match": "^\\s*if (?:you|i|we|your|my|they)\\b"
+      "match": "^\\s*if (?:you|i|we|your|my|they)\\b",
+      "match_it": "^\\s*se\\s+(?:anche\\s+)?(?:non\\s+)?(?:(?:tu|voi|io|noi|ti|vi|mi|hai|sei|fai|vuoi|puoi|devi|lavori|vendi|avete|siete|fate|volete|potete|dovete|ho|sono|abbiamo)\\b|(?:il|la|lo|i|le|gli)\\s+(?:tu(?:o|a|oi|e)|vostr[oaie]|mi(?:o|a|ei|e))\\b|tu(?:o|a|oi|e)\\b)"
     },
     {
       "id": 11,
@@ -118,7 +128,8 @@
       "on_screen": "5 EDITS. #4 IS THE ONE.",
       "best_for": "Retention through the middle: naming a favourite gives people a reason to stay past three.",
       "trap": "N above seven. Nobody believes you have nine good ones, and you do not.",
-      "match": "^\\s*(?:here are\\s+)?\\d+\\s+\\w+|\\bnumber \\d+\\b|\\b(?:three|four|five|seven|ten)\\s+\\w+\\s+(?:every|that|you)\\b"
+      "match": "^\\s*(?:here are\\s+)?\\d+\\s+\\w+|\\bnumber \\d+\\b|\\b(?:three|four|five|seven|ten)\\s+\\w+\\s+(?:every|that|you)\\b",
+      "match_it": "^\\s*(?:ecco\\s+)?\\d+\\s+\\w+|\\b(?:il|la)\\s+numero\\s+\\d+\\b|\\b(?:tre|quattro|cinque|sette|dieci)\\s+\\w+\\s+(?:che|ogni)\\b"
     },
     {
       "id": 12,
@@ -128,7 +139,8 @@
       "on_screen": "\"I HATE BEING ON CAMERA\"",
       "best_for": "Selling to the people who already said no once.",
       "trap": "Inventing the objection. Pull it verbatim from a DM or a comment, including the bad grammar.",
-      "match": "^\\s*[\\\"“'][^\\\"”']{5,120}[\\\"”'][,.]?\\s*(?:fine|ok|okay|sure|right|here)"
+      "match": "^\\s*[\\\"“'][^\\\"”']{5,120}[\\\"”'][,.]?\\s*(?:fine|ok|okay|sure|right|here)",
+      "match_it": "^\\s*(?:\\\"[^\\\"]{5,120}\\\"|“[^”]{5,120}”|«[^»]{5,120}»)[,.]?\\s*(?:va\\s+bene|ok|okay|d['’]accordo|certo|giusto|ecco|perfetto|capito|benissimo)\\b"
     },
     {
       "id": 13,
@@ -138,7 +150,8 @@
       "on_screen": "MARCH  /  NOW",
       "best_for": "Anything visual. The cut between the two frames is the hook, the words are secondary.",
       "trap": "Three levers. Name one thing that changed or the transformation stops being believable.",
-      "match": "\\b(?:this|that) was\\b[^.!?]*[.!?]\\s*(?:this|that) is\\b|\\bbefore\\b[^.!?]*\\bafter\\b|\\bi (?:look|looked) back at\\b"
+      "match": "\\b(?:this|that) was\\b[^.!?]*[.!?]\\s*(?:this|that) is\\b|\\bbefore\\b[^.!?]*\\bafter\\b|\\bi (?:look|looked) back at\\b",
+      "match_it": "\\b(?:questo|questa|questi|queste|così)\\s+(?:era|erano)\\b[^.!?]*[.!?]\\s*(?:questo|questa|questi|queste|così)\\s+(?:è|sono)\\b|\\bprima\\b[^.!?]*\\bdopo\\b|\\bse\\s+ripenso\\s+a\\b|\\bguardando\\s+indietro\\b"
     },
     {
       "id": 14,
@@ -148,7 +161,8 @@
       "on_screen": "PHOTOGRAPHERS UNDER $2K",
       "best_for": "Cutting a broad audience down to the one that converts. Send rate goes up because people tag each other.",
       "trap": "A group so large it is not a callout. 'Entrepreneurs' is not a group.",
-      "match": "^\\s*(?:every|all|any)\\s+\\w+|^\\s*[a-z][\\w ]{2,28}(?:ers|ists|ors|ants)\\b\\s*[,:]|^\\s*for (?:viewers|people|anyone|those|everyone)\\b|^\\s*(?:attention|listen up)\\b"
+      "match": "^\\s*(?:every|all|any)\\s+\\w+|^\\s*[a-z][\\w ]{2,28}(?:ers|ists|ors|ants)\\b\\s*[,:]|^\\s*for (?:viewers|people|anyone|those|everyone)\\b|^\\s*(?:attention|listen up)\\b",
+      "match_it": "^\\s*(?:ogni|qualsiasi|qualunque|tutt[ie](?:\\s+(?:i|gli|le))?)\\s+\\w+|^\\s*[^\\W\\d_][\\w ]{2,28}(?:isti|iste|ori|trici|anti|enti|ieri|iere|afi|ati)\\b\\s*[,:]|^\\s*per\\s+(?:chi|tutti|tutte|quelli|quelle|chiunque)\\b|^\\s*(?:attenzione|ascoltate|ascoltami)\\b"
     },
     {
       "id": 15,
@@ -158,7 +172,8 @@
       "on_screen": "47 FLOPS, THEN THIS",
       "best_for": "People at the start, which is most of the audience. High comment rate.",
       "trap": "Making the change sound like luck. If the answer is 'I got lucky', there is no video.",
-      "match": "\\bmy first\\s+\\d+\\b|\\bfirst\\s+\\d+\\s+(?:reels?|videos?|posts?|clients?|months?)\\b"
+      "match": "\\bmy first\\s+\\d+\\b|\\bfirst\\s+\\d+\\s+(?:reels?|videos?|posts?|clients?|months?)\\b",
+      "match_it": "\\b(?:mie|miei|nostri|nostre)\\s+prim[ie]\\s+\\d+\\b|\\bprim[ie]\\s+\\d+\\s+(?:reel|video|post|clienti|mesi|caroselli|dirette|lanci)\\b"
     },
     {
       "id": 16,
@@ -168,7 +183,8 @@
       "on_screen": "ASKED EVERY WEEK",
       "best_for": "Search. A question typed the way people type it is what Instagram search is matching against.",
       "trap": "Tidying the question up. The value is that it is in their words, typos and all.",
-      "match": "^\\s*[\\\"“']?(?:how|what|what'?s|why|when|where|who|which|can|should|do|does|did|is|are|have you|would you)\\b[^?]{3,110}\\?"
+      "match": "^\\s*[\\\"“']?(?:how|what|what'?s|why|when|where|who|which|can|should|do|does|did|is|are|have you|would you)\\b[^?]{3,110}\\?",
+      "match_it": "^\\s*[\\\"“«]?(?:come|cosa|che\\s+cosa|perché|perchè|quando|dove|chi|quale|quali|qual|quanto|quanta|quanti|quante|posso|devo|si\\s+può|è\\s+normale|hai\\s+mai|avete\\s+mai|conviene|ha\\s+senso|vale\\s+la\\s+pena|ma\\s+come|ma\\s+perché)\\b[^?]{3,110}\\?"
     },
     {
       "id": 17,
@@ -178,7 +194,8 @@
       "on_screen": "CAROUSELS vs REELS",
       "best_for": "Comments. People arrive already holding an opinion, which is the point.",
       "trap": "Refusing to pick. A comparison with a diplomatic ending is a video with no ending.",
-      "match": "\\b(?:vs\\.?|versus)\\b|\\bdifferences? between\\b|\\b(?:a|the) or (?:b|the)\\b"
+      "match": "\\b(?:vs\\.?|versus)\\b|\\bdifferences? between\\b|\\b(?:a|the) or (?:b|the)\\b",
+      "match_it": "\\bdifferenz[ae]\\s+(?:tra|fra)\\b|^\\s*\\w+(?:\\s+\\w+)?\\s+contro\\s+\\w+(?:\\s+\\w+)?\\s*[:.?!,]"
     },
     {
       "id": 18,
@@ -188,7 +205,8 @@
       "on_screen": "WATCH THIS",
       "best_for": "Screen recordings and anything with a visible result. No setup at all, the hand is already moving.",
       "trap": "A result that takes twelve seconds to arrive. If the payoff is slow, cut to it and show the wait afterwards.",
-      "match": "^\\s*watch (?:what|this|me)\\b|^\\s*(?:let me|lemme) show you\\b|^\\s*repeat after me\\b"
+      "match": "^\\s*watch (?:what|this|me)\\b|^\\s*(?:let me|lemme) show you\\b|^\\s*repeat after me\\b",
+      "match_it": "^\\s*guarda(?:te)?\\s+(?:cosa|cos['’]|questo|questa|come|che|me)\\b|^\\s*(?:lascia(?:te)?mi|fammi|fatemi|vi faccio|ti faccio)\\s+vedere\\b|^\\s*ripeti(?:te)?\\s+dopo\\s+di\\s+me\\b"
     },
     {
       "id": 19,
@@ -198,7 +216,8 @@
       "on_screen": "BEFORE YOU POST AGAIN",
       "best_for": "Urgency that is real. Platform changes, seasonal windows, policy updates.",
       "trap": "Manufactured urgency. One fake deadline and every future one is discounted.",
-      "match": "\\bbefore (?:you|it|they|the)\\b[^.!?]*\\b(?:change|changes|end|ends|close|closes|expires|goes)\\b|\\bchanges on\\b|\\bby 20\\d\\d\\b"
+      "match": "\\bbefore (?:you|it|they|the)\\b[^.!?]*\\b(?:change|changes|end|ends|close|closes|expires|goes)\\b|\\bchanges on\\b|\\bby 20\\d\\d\\b",
+      "match_it": "\\bprima\\s+che\\b[^.!?]*\\b(?:cambi|cambino|finisca|finiscano|chiuda|chiudano|scada|scadano|sparisca|spariscano)\\b|\\b(?:cambia|cambiano|scade|scadono|chiude|chiudono|finisce|finiscono)\\s+(?:il|dal|a\\s+partire\\s+dal)\\s+\\d{1,2}\\s+(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)|\\bentro\\s+il\\s+20\\d\\d\\b"
     },
     {
       "id": 20,
@@ -208,7 +227,8 @@
       "on_screen": "YOU DON'T NEED A NICHE",
       "best_for": "Relief. Very high save rate, because it removes a blocker rather than adding a task.",
       "trap": "Removing the blocker and putting nothing in its place. The second half is the whole video.",
-      "match": "\\byou (?:do not|don'?t|dont) need\\b|\\bstop (?:trying to|worrying about)\\b"
+      "match": "\\byou (?:do not|don'?t|dont) need\\b|\\bstop (?:trying to|worrying about)\\b",
+      "match_it": "\\bnon\\s+(?:ti|vi)\\s+serv(?:e|ono)\\b|\\bnon\\s+(?:hai|avete)\\s+bisogno\\b|\\bsmett(?:i|ete)(?:la)?\\s+di\\s+(?:cercare\\s+di|provare\\s+a|preoccupart[ie]|preoccuparvi|inseguire)\\b"
     },
     {
       "id": 21,
@@ -218,7 +238,8 @@
       "on_screen": "HE ASKED FOR A REFUND",
       "best_for": "Stories. Starting mid-scene makes the viewer feel they arrived late, which is a reason to stay.",
       "trap": "Never going back to fill in the gap. Deliver the setup by second eight or it reads as a mistake.",
-      "match": "^\\s*(?:\\.\\.\\.|…)|^\\s*(?:and (?:that'?s|that is|then) when|so (?:he|she|they) (?:said|asked))\\b|^\\s*(?:uh|um)\\b"
+      "match": "^\\s*(?:\\.\\.\\.|…)|^\\s*(?:and (?:that'?s|that is|then) when|so (?:he|she|they) (?:said|asked))\\b|^\\s*(?:uh|um)\\b",
+      "match_it": "^\\s*(?:e|ed)\\s+(?:è\\s+(?:lì|allora|stato\\s+lì|in\\s+quel\\s+momento)\\s+che|lì|a\\s+quel\\s+punto|poi\\s+quando)\\b|^\\s*così\\s+(?:lui|lei|loro|mi|ci)\\s+(?:ha|hanno)\\s+(?:detto|chiesto)\\b|^\\s*(?:ehm|mmh|cioè)\\b"
     },
     {
       "id": 22,
@@ -228,7 +249,8 @@
       "on_screen": "NICE GUYS FINISH FIRST",
       "best_for": "Comments. The viewer has to stop and check whether they misheard you.",
       "trap": "Flipping a saying nobody says. The original has to be a reflex, or the inversion is just a sentence.",
-      "match": "^\\s*[A-Za-z][\\w' ]{2,34}\\b(?:finish|finishes|win|wins|lose|loses|beats?|is|are)\\s+(?:first|last|dead|wrong|right|better|overrated|underrated)\\b"
+      "match": "^\\s*[A-Za-z][\\w' ]{2,34}\\b(?:finish|finishes|win|wins|lose|loses|beats?|is|are)\\s+(?:first|last|dead|wrong|right|better|overrated|underrated)\\b",
+      "match_it": "^\\s*[^\\W\\d_][\\w'’ ]{2,34}?\\s(?:arriv(?:a|ano)|vinc(?:e|ono)|perd(?:e|ono)|batt(?:e|ono)|è|sono)\\s+(?:prim[oaie]|ultim[oaie]|mort[oaie]|sbagliat[oaie]|giust[oaie]|meglio|peggio|sopravvalutat[oaie]|sottovalutat[oaie])\\b"
     },
     {
       "id": 23,
@@ -238,7 +260,8 @@
       "on_screen": "33% NEVER READ AGAIN",
       "best_for": "Sends. A number a person can repeat at dinner gets sent to somebody.",
       "trap": "A statistic you cannot source. Say where it came from in the video or do not use it.",
-      "match": "^\\s*\\d[\\d,.]*\\s?%|\\b\\d[\\d,.]*\\s?%\\s+of\\b"
+      "match": "^\\s*\\d[\\d,.]*\\s?%|\\b\\d[\\d,.]*\\s?%\\s+of\\b",
+      "match_it": "^\\s*(?:(?:il|un|lo)\\s+|l['’])?\\d[\\d.,]*\\s?%|\\b\\d[\\d.,]*\\s?(?:%|per\\s?cento)\\s+(?:dei|del|della|dello|delle|degli|di|dell['’])"
     },
     {
       "id": 24,
@@ -248,7 +271,8 @@
       "on_screen": "THE NEW ONE",
       "best_for": "Anything physical or visual. The object is the hook and the words are captions on it.",
       "trap": "Holding the thing up without saying what it changes. A reveal with no stake is an advert.",
-      "match": "^\\s*(?:so,?\\s+)?(?:this|these|here) (?:is|are)\\s+(?:the\\s+)?(?:new|my new)\\b|^\\s*(?:so,?\\s+)?this (?:new|tiny|little)\\b|^\\s*this \\w+ has (?:the|a)\\b"
+      "match": "^\\s*(?:so,?\\s+)?(?:this|these|here) (?:is|are)\\s+(?:the\\s+)?(?:new|my new)\\b|^\\s*(?:so,?\\s+)?this (?:new|tiny|little)\\b|^\\s*this \\w+ has (?:the|a)\\b",
+      "match_it": "^\\s*(?:(?:allora|ok|quindi),?\\s+)?(?:(?:questo|questa)\\s+è|(?:questi|queste)\\s+sono|ecco)\\s+(?:(?:il|la|lo|i|gli|le)\\s+)?(?:(?:mi(?:o|a|ei|e)|nostr[oaie])\\s+)?nuov[oaie]\\b|^\\s*(?:questo|questa|questi|queste)\\s+(?:nuov[oaie]|piccol[oaie]|minuscol[oaie])\\b"
     },
     {
       "id": 25,
@@ -258,7 +282,8 @@
       "on_screen": "1M SUBS IN ONE MONTH",
       "best_for": "Proof when the user does not have their own number yet. Third-person is allowed if it is true.",
       "trap": "No name and no link. An anonymous miracle is a rumour.",
-      "match": "\\bthere (?:was|is) (?:one|a|this)\\b|\\b(?:one|a) (?:guy|girl|creator|student|founder|kid|client|friend) (?:i know |who |that )(?:\\w+ed|grew|made|built|went|took|got|hit)\\b|\\bwe had a new\\b"
+      "match": "\\bthere (?:was|is) (?:one|a|this)\\b|\\b(?:one|a) (?:guy|girl|creator|student|founder|kid|client|friend) (?:i know |who |that )(?:\\w+ed|grew|made|built|went|took|got|hit)\\b|\\bwe had a new\\b",
+      "match_it": "\\bc['’]era\\s+(?:(?:un|una|uno|questo|questa)\\b|un['’])|\\b(?:(?:un|uno|una)\\s+|un['’])(?:mi[oa]\\s+)?(?:ragazz[oa]|creator|studente|studentessa|founder|fondatore|fondatrice|cliente|amic[oa]|imprenditore|imprenditrice)\\s+(?:che\\s+conosco\\s+)?(?:che\\s+)?(?:ha|è)\\s+\\w+(?:at|ut|it|t|s)[oaie]\\b|\\babbiamo avuto (?:un|una)\\s+nuov[oa]\\b"
     },
     {
       "id": 26,
@@ -268,7 +293,8 @@
       "on_screen": "THE FASTEST WAY",
       "best_for": "One-claim videos with no story attached. It is the most common shape in the wild and the easiest to write badly.",
       "trap": "A superlative with a soft answer. If the second half is 'consistency', you have said nothing and the comments will tell you.",
-      "match": "^\\s*(?:the\\s+)?(?:fastest|quickest|best|worst|biggest|greatest|easiest|hardest|only|number one|#1|most important)\\s+\\w+|\\bthe (?:fastest|best|worst|biggest|greatest|only) way to\\b"
+      "match": "^\\s*(?:the\\s+)?(?:fastest|quickest|best|worst|biggest|greatest|easiest|hardest|only|number one|#1|most important)\\s+\\w+|\\bthe (?:fastest|best|worst|biggest|greatest|only) way to\\b",
+      "match_it": "^\\s*(?:(?:il|la|lo|i|le|gli)\\s+|l['’])?(?:unic[oaie]|miglior[ei]?|peggior[ei]?|numero uno)\\s+\\w+|^\\s*(?:(?:il|la|lo|i|le|gli)\\s+|l['’])?\\w+\\s+più\\s+(?:veloce|rapid[oaie]|facil[ei]|semplic[ei]|grand[ei]|important[ei]|efficac[ei])\\b|\\b(?:l['’]unico|il miglior|il peggior) modo (?:per|di)\\b"
     }
   ],
   "classify_order": [

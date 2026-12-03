@@ -34,7 +34,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(HERE, "..", "ig-reel", "hooks.json")
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9$€%'’-]+")
 
 try:                                              # optional: score the hooks too
     sys.path.insert(0, os.path.join(HERE, "..", "ig-reel"))
@@ -51,14 +51,16 @@ def load_formulas(path):
     by_id = {h["id"]: h for h in d["hooks"]}
     order = d.get("classify_order") or sorted(by_id)
     return [(by_id[i]["id"], by_id[i]["name"],
-             re.compile(by_id[i]["match"], re.IGNORECASE)) for i in order if i in by_id]
+             [re.compile(by_id[i][k], re.IGNORECASE)
+              for k in ("match", "match_it") if by_id[i].get(k)])
+            for i in order if i in by_id]
 
 
 def classify(hook, formulas):
     if not formulas:
         return None, "unclassified"
-    for fid, name, pattern in formulas:
-        if pattern.search(hook):
+    for fid, name, patterns in formulas:
+        if any(p.search(hook) for p in patterns):
             return fid, name
     return None, "unclassified"
 
