@@ -156,7 +156,6 @@ def check_voice(text, lex, lang):
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
-    contractions = len(CONTRACTIONS.findall(text)) * per100
     person = len(PRONOUNS[lang].findall(text)) * per100
     tells = 0
     names = []
@@ -170,18 +169,19 @@ def check_voice(text, lex, lang):
             names.append(s["id"])
     bullets = [len(b.split()) for b in re.findall(r"(?m)^\s*[-*•]\s+(.+)$", text)]
     uniform = (len(bullets) >= 3 and statistics.pstdev(bullets) < 1.6)
+    person_score = scale(person, human=8.0, machine=1.0)
+    tells_score = clamp(100 - tells * 22)
+    detail = f"{person:.1f} personal pronouns per 100 words, {tells} structural tell(s)"
     if lang == "it":
         # Italian has no contractions to count, so their weight is spread over
         # the other two signals rather than scored as missing.
-        score = (scale(person, human=8.0, machine=1.0) * 0.35
-                 + clamp(100 - tells * 22) * 0.30) / 0.65
-        detail = f"{person:.1f} personal pronouns per 100 words, {tells} structural tell(s)"
+        score = (person_score * 0.35 + tells_score * 0.30) / 0.65
     else:
+        contractions = len(CONTRACTIONS.findall(text)) * per100
         score = (scale(contractions, human=3.0, machine=0.0) * 0.35
-                 + scale(person, human=8.0, machine=1.0) * 0.35
-                 + clamp(100 - tells * 22) * 0.30)
-        detail = (f"{contractions:.1f} contractions, {person:.1f} personal pronouns "
-                  f"per 100 words, {tells} structural tell(s)")
+                 + person_score * 0.35
+                 + tells_score * 0.30)
+        detail = f"{contractions:.1f} contractions, " + detail
     if uniform:
         score -= 12
         names.append("uniform-bullets")
