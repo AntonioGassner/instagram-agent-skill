@@ -133,6 +133,14 @@ class ItalianDrafts(unittest.TestCase):
         self.assertEqual(r["human_score"], 29.5)
         self.assertEqual(r["verdict"], "FLAGGED")
 
+    def test_slop_density_counts_italian_stock_terms_and_not_english_ones(self):
+        # 23 words; "hack" is an English stock word, and a loanword here.
+        r = panel("Nell'era digitale, ogni dettaglio del profilo è cruciale. Una strategia a "
+                  "360 gradi è fondamentale per crescere davvero. Il mio hack? Lo scrivo prima.\n")
+        self.assertEqual(r["checks"]["SLOP DENSITY"],
+                         {"score": 0, "detail": "4 stock terms, 17.4 per 100 words (a 360 gradi, "
+                                                "cruciale, fondamentale, nell'era digitale)"})
+
     def test_the_panel_says_which_language_it_scored(self):
         self.assertEqual(panel(UMANO)["lang"], "it")
         self.assertEqual(panel(HUMAN)["lang"], "en")

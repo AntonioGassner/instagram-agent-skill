@@ -72,6 +72,22 @@ def language(text):
     return "it" if it > en else "en"
 
 
+def stock_terms(lex, lang):
+    """The lexicon's stock words and phrases that belong to `lang`."""
+    return [e for e in lex["words"] + lex["phrases"] if e["lang"] == lang]
+
+
+GAP = "…"  # in a lexicon term, one to five words of the writer's own
+GAP_RE = r"\s+((?:[^\s.,;:!?]+\s+){0,4}[^\s.,;:!?]+)\s+"
+
+
+def term_pattern(find):
+    """Match a lexicon term as whole words, any run of whitespace between them.
+    The words a GAP stands for are captured as group 1."""
+    parts = [re.escape(part.strip()).replace(r"\ ", r"\s+") for part in find.split(GAP)]
+    return re.compile(r"\b" + GAP_RE.join(parts) + r"\b", re.IGNORECASE)
+
+
 def clamp(n):
     return max(0.0, min(100.0, n))
 
@@ -114,16 +130,14 @@ def check_specificity(text):
     return score, f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"
 
 
-def check_slop(text, lex):
+def check_slop(text, lex, lang):
     """Stock vocabulary density against the lexicon."""
     w = words(text)
     if not w:
         return 50.0, "empty"
     hits, found = 0, []
-    for entry in lex["words"] + lex["phrases"]:
-        pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
-        n = len(pattern.findall(text))
+    for entry in stock_terms(lex, lang):
+        n = len(term_pattern(entry["find"]).findall(text))
         if n:
             hits += n
             found.append(entry["find"])
@@ -197,7 +211,7 @@ def run(text, lex, lang):
     results = {}
     results["BURSTINESS"] = check_burstiness(text)
     results["SPECIFICITY"] = check_specificity(text)
-    results["SLOP DENSITY"] = check_slop(text, lex)
+    results["SLOP DENSITY"] = check_slop(text, lex, lang)
     results["FINGERPRINT"] = check_fingerprint(text)
     results["VOICE"] = check_voice(text, lex, lang)
     scores = [results[c][0] for c in CHECKS]
