@@ -23,10 +23,10 @@ python3 detect.py before.txt after.txt         # prove the delta
 Both read `slop.json`: 154 stock words and phrases with plain-English
 replacements and 138 Italian ones with plain-Italian replacements, 18 invisible
 character classes, 11 typographic substitutions and 28 structural tells (12
-English, 12 Italian, and 4 that match no words and apply to both). The last block of each list is Instagram-specific, the
-vocabulary that only shows up in captions and voiceovers. It is meant to be
-edited. If the user has a word they always use that the lexicon strips, take it
-out of the file.
+English, 12 Italian, and 4 that match no words and apply to both). The last
+block of each list is Instagram-specific, the vocabulary that only shows up in
+captions and voiceovers. It is meant to be edited. If the user has a word they
+always use that the lexicon strips, take it out of the file.
 
 ## Language
 
