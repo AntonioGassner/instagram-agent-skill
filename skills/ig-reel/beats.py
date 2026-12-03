@@ -61,7 +61,19 @@ STOPWORDS = {
     "non", "no", "così", "solo", "tutto", "tutta", "tutti", "tutte",
 }
 
-HOOK_WINDOW = 3.0        # seconds. Past this, the thumb has already decided.
+# Italian elides articles, prepositions and pronouns onto the next word:
+# "l'errore", "dell'anno", "c'è". The loop check compares the part after the
+# apostrophe. Only these Italian forms are cut, so "don't" and "it's" stay whole.
+ELIDED = {
+    "l", "un", "dell", "all", "dall", "nell", "sull", "coll", "quest", "quell",
+    "c", "m", "t", "s", "v", "n", "d", "anch", "com", "dov", "cos", "senz",
+    "nessun", "tutt",
+}
+ELISION_RE = re.compile(r"^([a-zà-ÿ]+)['’](?=[a-zà-ÿ0-9])")
+# A number written with separators, "18.000" or "$18,000", as the script wrote it.
+WRITTEN_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)+")
+
+HOOK_WINDOW = 3.0       # seconds. Past this, the thumb has already decided.
 MAX_BEAT = 4.0           # seconds on one idea with no change on screen.
 ABSTRACT_RUN = 3         # beats in a row with nothing checkable in them.
 
@@ -75,6 +87,24 @@ def words(text):
 def pretty(token):
     """Put the thousands separator back for display."""
     return re.sub(r"(\d)(?=(\d{3})+$)", r"\1,", token)
+
+
+def loop_word(token):
+    """The form of a word the loop check compares: lowercase, and without an
+    elided Italian article or pronoun in front ("l'errore" -> "errore")."""
+    t = token.lower()
+    m = ELISION_RE.match(t)
+    return t[m.end():] if m and m.group(1) in ELIDED else t
+
+
+def shown(token, text):
+    """A loop word for display: a number as the script wrote it ("18.000"),
+    otherwise with the thousands separator put back."""
+    for written in WRITTEN_NUMBER_RE.findall(text):
+        joined = re.sub(r"[.,]", "", written)
+        if re.search(rf"(?<!\d){joined}(?!\d)", token):
+            return token.replace(joined, written)
+    return pretty(token)
 
 
 def tc(seconds):
@@ -171,9 +201,10 @@ def analyse(raw, wpm=165, target=None):
             run, start = 0, None
 
     # Does the last line hand you back to the first one?
-    first = {w.lower() for w in words(rows[0]["text"]) if w.lower() not in STOPWORDS}
-    last = {w.lower() for w in words(rows[-1]["text"]) if w.lower() not in STOPWORDS}
-    loop = sorted(pretty(w) for w in first & last)
+    first = {loop_word(w) for w in words(rows[0]["text"])} - STOPWORDS
+    last = {loop_word(w) for w in words(rows[-1]["text"])} - STOPWORDS
+    written = rows[0]["text"] + "\n" + rows[-1]["text"]
+    loop = sorted(shown(w, written) for w in first & last)
     if loop:
         notes.append(f"Loops: the last beat repeats \"{', '.join(loop[:3])}\" from the hook. "
                      "Second watches are free reach.")

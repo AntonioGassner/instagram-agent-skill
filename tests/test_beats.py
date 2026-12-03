@@ -116,6 +116,27 @@ class ItalianScripts(unittest.TestCase):
                          "Loops: the last beat repeats \"città\" from the hook. Second watches "
                          "are free reach.")
 
+    def test_an_elided_function_word_shared_with_the_hook_is_no_loop(self):
+        sheet = time("C'è un errore nel contratto.\n"
+                     "Non c'è altro da fare.\n")
+        self.assertEqual(sheet["notes"][-1],
+                         "No loop. The last beat shares no word with the hook, so the video "
+                         "ends flat. Echoing one word from beat 1 is the cheapest replay you get.")
+
+    def test_a_content_word_behind_an_elided_article_loops(self):
+        sheet = time("L'errore mi è costato caro.\n"
+                     "Non rifare quell'errore.\n")
+        self.assertEqual(sheet["notes"][-1],
+                         "Loops: the last beat repeats \"errore\" from the hook. Second watches "
+                         "are free reach.")
+
+    def test_a_loop_on_an_italian_number_names_it_as_written(self):
+        sheet = time("Ho perso 18.000 clienti in un anno.\n"
+                     "Ripensa a quei 18.000.\n")
+        self.assertEqual(sheet["notes"][-1],
+                         "Loops: the last beat repeats \"18.000\" from the hook. Second watches "
+                         "are free reach.")
+
     def test_a_capitalised_name_with_accents_mid_line_is_concrete(self):
         sheet = time("Ne ho parlato con Niccolò.\n"
                      "Poi è arrivato Mosè.\n")
