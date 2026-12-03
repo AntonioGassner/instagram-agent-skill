@@ -12,6 +12,10 @@ def statuses(result):
     return {c["check"]: c["status"] for c in result["checks"]}
 
 
+def detail(result, check):
+    return next(c["detail"] for c in result["checks"] if c["check"] == check)
+
+
 class EnglishCaptions(unittest.TestCase):
 
     def test_a_clean_caption_passes_every_check(self):
@@ -83,6 +87,97 @@ class EnglishCaptions(unittest.TestCase):
         })
         self.assertEqual(r["asks"], [])
         self.assertEqual(r["verdict"], "REVIEW")
+
+
+class ItalianCaptions(unittest.TestCase):
+
+    def test_each_italian_ask_is_recognised_under_its_kind(self):
+        examples = [
+            ("Commenta GUIDA e te la mando.", "comment a keyword"),
+            ("Commentate «GUIDA» qui sotto.", "comment a keyword"),
+            ("Scrivi GUIDA nei commenti.", "comment a keyword"),
+            ("Scrivete \"GUIDA\" nei commenti.", "comment a keyword"),
+            ("Scrivimi in DM.", "DM me"),
+            ("Mandami un messaggio.", "DM me"),
+            ("Scrivetemi in privato.", "DM me"),
+            ("Salva questo post.", "save this"),
+            ("Salvalo per dopo.", "save this"),
+            ("Salvatela.", "save this"),
+            ("Condividilo con il tuo socio.", "share this"),
+            ("Mandalo a chi ne ha bisogno.", "share this"),
+            ("Mandatelo alla vostra commercialista.", "share this"),
+            ("Seguimi per altri contratti.", "follow"),
+            ("Seguitemi.", "follow"),
+            ("Segui la pagina.", "follow"),
+            ("Il modello è al link in bio.", "link in bio"),
+            ("Il modello è al link nella bio.", "link in bio"),
+            ("Scorri fino all'ultima slide.", "swipe or tap"),
+            ("Scorrete.", "swipe or tap"),
+            ("Dimmi quale hai firmato.", "answer a question"),
+            ("Fammi sapere.", "answer a question"),
+            ("Ditemi come lo gestite voi.", "answer a question"),
+            ("Fatemi sapere.", "answer a question"),
+        ]
+        for ask, kind in examples:
+            with self.subTest(ask=ask):
+                self.assertEqual(lint("Ho perso un cliente per una clausola. " + ask)["asks"],
+                                 [kind])
+
+    def test_an_italian_caption_with_one_ask_passes_the_ask_check(self):
+        r = lint("Ho perso 18.000 € per una clausola mancante nel contratto.\n\n"
+                 "Ecco la clausola che aggiungo ora, parola per parola.\n\n"
+                 "Salva questo post per il prossimo preventivo.\n")
+        self.assertEqual(statuses(r)["ONE ASK"], "PASS")
+        self.assertEqual(detail(r, "ONE ASK"), "one call to action: save this")
+
+    def test_an_italian_caption_with_three_asks_is_warned(self):
+        r = lint("Ho perso 18.000 € per una clausola mancante nel contratto.\n\n"
+                 "Salva questo post, seguimi e scrivimi in DM.\n")
+        self.assertEqual(statuses(r)["ONE ASK"], "WARN")
+        self.assertEqual(detail(r, "ONE ASK"),
+                         "3 asks (DM me, save this, follow). Two asks is the same as none")
+
+    def test_a_hashtag_with_accented_letters_is_read_whole(self):
+        r = lint("Il caffè che ordino da 10 anni.\n\n#caffè #città\n")
+        self.assertEqual(r["hashtags"], ["#caffè", "#città"])
+        self.assertEqual(detail(r, "TAG PLACEMENT"),
+                         "a hashtag is inside the visible window, spending feed space on a label")
+
+    def test_a_mention_next_to_accented_text_is_read_whole(self):
+        r = lint("Il caffè più buono di Roma lo fa @giò.barista, perché tosta da sé.\n")
+        self.assertEqual(r["mentions"], ["@giò.barista"])
+
+    def test_generic_italian_hashtags_are_filler(self):
+        r = lint("Ho perso 18.000 € per una clausola mancante.\n\n"
+                 "#perte #neiperte #virale #tendenza #contratti\n")
+        self.assertEqual(statuses(r)["HASHTAGS"], "WARN")
+        self.assertEqual(detail(r, "HASHTAGS"),
+                         "5 tags, at the cap, and 4 of them generic. Spend the five on topics")
+
+    def test_a_link_on_an_italian_or_european_domain_is_a_dead_link(self):
+        r = lint("Il modello è su miosito.it/contratto e il bando su progetto.eu/bando\n")
+        self.assertEqual(r["links"], ["miosito.it/contratto", "progetto.eu/bando"])
+        self.assertEqual(statuses(r)["LINKS"], "WARN")
+
+    def test_a_euro_amount_or_an_italian_number_in_the_window_is_concrete(self):
+        for hook in ["ho perso €50 per una clausola mancante",
+                     "ho perso 50 € per una clausola mancante",
+                     "ho perso 18.000 euro per una clausola mancante",
+                     "ho perso 1.250,50 per una clausola mancante"]:
+            with self.subTest(hook=hook):
+                r = lint(hook + "\n")
+                self.assertEqual(detail(r, "HOOK IS CONCRETE"),
+                                 "1 number(s) or name(s) in the visible window")
+
+    def test_a_name_with_accented_letters_in_the_window_is_concrete(self):
+        r = lint("la clausola che mi ha salvato l'ha scritta Niccolò\n")
+        self.assertEqual(detail(r, "HOOK IS CONCRETE"),
+                         "1 number(s) or name(s) in the visible window")
+
+    def test_keywords_with_accented_letters_are_found_whatever_their_case(self):
+        r = lint("Il CAFFÈ più buono della città.\n", keywords="caffè,CITTÀ")
+        self.assertEqual(statuses(r)["SEARCH TERMS"], "PASS")
+        self.assertEqual(detail(r, "SEARCH TERMS"), "2/2 present, 2 in the visible window")
 
 
 if __name__ == "__main__":

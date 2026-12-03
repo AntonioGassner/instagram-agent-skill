@@ -35,27 +35,58 @@ HASHTAG_LIMIT = 5        # Instagram's cap per post or reel since 18 Dec 2025,
                          # rather than many generic ones, can improve both your
                          # content's performance and people's experience".
 
-HASHTAG_RE = re.compile(r"(?:^|\s)(#[A-Za-z0-9_]+)")
-MENTION_RE = re.compile(r"(?:^|\s)(@[A-Za-z0-9_.]+)")
-LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app)/\S*",
+# \w takes accented letters, so "#caffè" and "@giò.barista" are read whole.
+HASHTAG_RE = re.compile(r"(?:^|\s)(#\w+)")
+MENTION_RE = re.compile(r"(?:^|\s)(@[\w.]+)")
+LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app|it|eu)/\S*",
                      re.IGNORECASE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿←-⇿️]")
-CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# "18.000" and "1.250,50" are one number; "€50" and "50 €" are caught by their digits.
+CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b", re.MULTILINE)
 
+# One pattern per kind of ask, English then Italian, so a caption that asks the
+# same thing in both languages still counts one ask. Italian has "tu" and "voi"
+# forms, and attaches the pronoun to the verb: "salvalo", "mandatelo".
 ASKS = [
-    (re.compile(r"(?i)\bcomment (?:the word |\")?[A-Z0-9]{2,}\b"), "comment a keyword"),
-    (re.compile(r"(?i)\b(?:dm|message) me\b"), "DM me"),
-    (re.compile(r"(?i)\bsave (?:this|it)\b"), "save this"),
-    (re.compile(r"(?i)\bshare (?:this|it)\b"), "share this"),
-    (re.compile(r"(?i)\bfollow (?:me|for)\b"), "follow"),
-    (re.compile(r"(?i)\blink in (?:my )?bio\b"), "link in bio"),
-    (re.compile(r"(?i)\b(?:swipe|tap) (?:through|left|right|for|to)\b"), "swipe or tap"),
-    (re.compile(r"(?i)\btell me\b|\bwhat would you\b|\bwhich one\b"), "answer a question"),
+    (re.compile(r"(?i)\bcomment (?:the word |\")?[A-Z0-9]{2,}\b"
+                r"|\bcommenta(?:te)? (?:con )?(?:la parola )?[\"“«]?\w{2,}"
+                r"|\bscriv(?:i|ete) (?:la parola )?[\"“«]?\w{2,}[\"”»]? nei commenti\b"),
+     "comment a keyword"),
+    (re.compile(r"(?i)\b(?:dm|message) me\b"
+                r"|\b(?:scriv|mand|invi)(?:i|a|ete|ate)mi(?: \S+){0,2}? "
+                r"(?:dm|direct|messaggio|privato)\b"),
+     "DM me"),
+    (re.compile(r"(?i)\bsave (?:this|it)\b"
+                r"|\bsalva(?:te)?(?:lo|la|li|le)\b"
+                r"|\bsalva(?:te)? (?:questo|questa|il post|il reel|il video|il carosello)\b"),
+     "save this"),
+    (re.compile(r"(?i)\bshare (?:this|it)\b"
+                r"|\bcondivid(?:i|ete)(?:lo|la|li|le)\b"
+                r"|\bcondivid(?:i|ete) (?:questo|questa|il post|il reel|il video|con)\b"
+                r"|\b(?:manda|gira)(?:te)?(?:lo|la|li|le) (?:a|al|allo|alla|ai|agli|alle)\b"),
+     "share this"),
+    (re.compile(r"(?i)\bfollow (?:me|for)\b"
+                r"|\bsegui(?:mi|temi)\b"
+                r"|\bsegui(?:te)? (?:la (?:mia )?pagina|il (?:mio )?profilo|per)\b"),
+     "follow"),
+    (re.compile(r"(?i)\blink in (?:my )?bio\b|\blink nella (?:mia )?bio\b"), "link in bio"),
+    (re.compile(r"(?i)\b(?:swipe|tap) (?:through|left|right|for|to)\b"
+                r"|\bscorr(?:i|ete)\b|\bswipa(?:te)?\b"),
+     "swipe or tap"),
+    (re.compile(r"(?i)\btell me\b|\bwhat would you\b|\bwhich one\b"
+                r"|\b(?:dimmi|ditemi)\b|\bfa(?:mmi|temi) sapere\b"
+                r"|\b(?:cosa|che) ne pens(?:i|ate)\b|\bquale (?:scegli|scegliete|preferisci|preferite)\b"),
+     "answer a question"),
 ]
 
 FILLER_TAGS = {"#viral", "#fyp", "#explore", "#explorepage", "#foryou", "#foryoupage",
                "#trending", "#instagood", "#love", "#follow", "#like4like", "#reels",
-               "#reelsinstagram", "#viralreels", "#instadaily"}
+               "#reelsinstagram", "#viralreels", "#instadaily",
+               # Italian
+               "#perte", "#neiperte", "#virale", "#virali", "#tendenza", "#tendenze",
+               "#esplora", "#amore", "#seguimi", "#seguitemi", "#mipiace",
+               "#reelsitalia", "#reelitalia", "#instaitalia", "#instagramitalia",
+               "#igersitalia", "#viraleitalia"}
 
 
 def visible_window(text, cut):
