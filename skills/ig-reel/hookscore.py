@@ -49,10 +49,10 @@ NUMBER_RE = re.compile(
     r"|settiman[ae]\b|mes[ei]\b|ann[oi]\b)?",
     re.IGNORECASE)
 PRICE_RE = re.compile(r"[$€]\s?\d|\d\s?(?:€|euro\b)", re.IGNORECASE)
-# A capital that opens a sentence is only grammar, not a name.
-PROPER_RE = re.compile(r"(?<![.!?…]\s)(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b")
-# What stands before a word that opens a sentence inside the hook: the end of the
-# last one, a closing quote, any spaces, an opening quote ('on camera." Fine.').
+PROPER_RE = re.compile(r"(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b")
+# A capital that opens a sentence is only grammar, not a name. This is what stands
+# before a word that opens a sentence inside the hook: the end of the last one, a
+# closing quote, any spaces, an opening quote ('on camera." Fine.').
 AFTER_SENTENCE_END_RE = re.compile(r"[.!?…][\"'’”»)\]]*\s+[\"'‘“«(\[]*$")
 # Italian elides articles and prepositions onto the next word: "l'errore",
 # "dell'anno", "un'ora". The word to look up is the part after the apostrophe.
@@ -201,10 +201,8 @@ IMPERATIVES = {
 # Italian attaches pronouns to the imperative: "salvalo", "fermati", "mandamelo".
 CLITICS = ["mi", "ti", "ci", "vi", "lo", "la", "li", "le", "ne", "gli"] + [
     a + b for a in ("me", "te", "ce", "ve", "glie") for b in ("lo", "la", "li", "le", "ne")]
-IMPERATIVE_FORMS = {
-    "en": IMPERATIVES["en"],
-    "it": IMPERATIVES["it"] | {v + c for v in IMPERATIVES["it"] for c in CLITICS},
-}
+ITALIAN_IMPERATIVE_FORMS = IMPERATIVES["it"] | {
+    v + c for v in IMPERATIVES["it"] for c in CLITICS}
 # "non", "mai" and "sempre" give an order only before an infinitive ("Non farlo",
 # "Mai usare il ghiaccio"). Before any other verb they describe someone else
 # ("Non passa", "Mai successo"), and the hook stays in the third person.
@@ -396,7 +394,7 @@ def sentence_openers(text):
 def italian_imperative(opener, following):
     """True when a sentence that opens on `opener`, followed by `following`,
     gives the viewer an order in Italian."""
-    if opener not in IMPERATIVE_FORMS["it"]:
+    if opener not in ITALIAN_IMPERATIVE_FORMS:
         return False
     return opener not in BEFORE_INFINITIVE or bool(INFINITIVE_RE.search(following))
 
@@ -413,7 +411,7 @@ def check_address(text, langs):
         if lang == "it":
             hit = next((o for o, f in openers if italian_imperative(o, f)), None)
         else:
-            hit = next((o for o, _ in openers[:1] if o in IMPERATIVE_FORMS["en"]), None)
+            hit = next((o for o, _ in openers[:1] if o in IMPERATIVES["en"]), None)
         if hit:
             return 90.0, f"imperative opener (\"{hit}\")"
     if any(ME_RE[lang].search(low) for lang in langs):
