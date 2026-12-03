@@ -150,11 +150,105 @@ class ItalianDrafts(unittest.TestCase):
         self.assertEqual(r["text"], draft)
         self.assertEqual(r["report"]["lexical"], [])
 
+    def test_an_italian_connective_left_after_an_em_dash_starts_a_new_sentence(self):
+        cases = {
+            "Il prezzo conta — inoltre, dice quanto vale il tuo lavoro.\n":
+                "Il prezzo conta. Inoltre, dice quanto vale il tuo lavoro.\n",
+            "Il prezzo conta — pertanto, alzalo a gennaio.\n":
+                "Il prezzo conta. Quindi, alzalo a gennaio.\n",
+            "Il cliente è sparito — comunque, il contratto mi ha protetto.\n":
+                "Il cliente è sparito. Comunque, il contratto mi ha protetto.\n",
+        }
+        for draft, clean in cases.items():
+            with self.subTest(draft):
+                self.assertEqual(humanize(draft)["text"], clean)
+
     def test_lang_overrides_the_language_worked_out_from_the_text(self):
         draft = "Nell'era digitale, ogni brand ha bisogno di un piano per i contenuti.\n"
         r = run_json("ig-human/humanize.py", "-", "--lang", "en", stdin=draft)
         self.assertEqual(r["lang"], "en")
         self.assertEqual(r["text"], draft)
+
+
+def flags(draft, *args):
+    r = run_json("ig-human/humanize.py", "-", *args, stdin=draft)
+    return [(f["name"], f["count"]) for f in r["report"]["structures"]]
+
+
+class ItalianStructuralTells(unittest.TestCase):
+
+    def test_not_just_x_its_y_is_flagged_with_its_fix_and_left_as_written(self):
+        draft = ("Il mio studio non è solo un posto dove lavoro, è il posto dove ho imparato "
+                 "a dire di no.\n")
+        r = humanize(draft)
+        self.assertEqual(r["text"], draft)
+        self.assertEqual(r["report"]["structures"], [
+            {"name": "\"Non è solo X, è Y\"", "count": 1,
+             "fix": "Say the one thing you actually mean. Delete the setup half."}])
+
+    def test_each_italian_form_is_flagged_once(self):
+        lines = {
+            "Non si tratta solo di soldi, ma di tempo che non torna indietro.":
+                "\"Non è solo X, è Y\"",
+            "Questo metodo non solo fa risparmiare tempo ma anche soldi ogni mese.":
+                "\"Non solo X ma anche Y\"",
+            "Non si tratta di prezzo. Si tratta di fiducia tra te e il cliente.":
+                "\"Non si tratta di X. Si tratta di Y.\"",
+            "Ho alzato i prezzi a marzo.\nIl risultato?\nHo perso un cliente su dieci.":
+                "One-word rhetorical question line",
+            "Ho girato cento reel in un anno, ed ecco cos'ho imparato sui primi secondi.":
+                "\"Ecco cosa ho imparato\"",
+            "Il mio metodo per scrivere i reel è semplice, veloce e gratuito.":
+                "Rule-of-three triad",
+            "In quanto intelligenza artificiale, non posso avere preferenze sui tuoi reel.":
+                "Model self-reference",
+            "In sintesi: i reel brevi hanno funzionato meglio di quelli lunghi.":
+                "Essay-closer opener",
+            "Ho smesso di pubblicare ogni giorno e i numeri sono saliti. Che ne pensate?":
+                "Reflex engagement bait",
+            "Aspetta, non scorrere: questo errore ti costa clienti ogni settimana.":
+                "\"Smetti di scrollare\" opener",
+            "Oggi ti faccio vedere come scrivo un gancio in dieci minuti.":
+                "Video preamble (\"in questo video ti mostro\")",
+            "Tagga qualcuno che rimanda sempre il primo reel.":
+                "Reflex follow or tag bait",
+            "Doppio tap se anche tu scrivi i caption alle due di notte.":
+                "Reflex follow or tag bait",
+        }
+        for line, name in lines.items():
+            with self.subTest(line):
+                self.assertEqual(flags(line + "\n"), [(name, 1)])
+
+    def test_non_solo_in_passing_and_a_real_question_are_not_flagged(self):
+        self.assertEqual(flags("Non solo io la penso così: lo dice anche il mio commercialista.\n"
+                               "Ma quanto deve costare un reel girato in studio, secondo te?\n"
+                               "Qual è il risultato che vuoi ottenere entro giugno?\n"), [])
+
+    def test_italian_forms_apply_only_to_text_scored_as_italian(self):
+        draft = "Non si tratta di prezzo. Si tratta di fiducia.\nTagga qualcuno che lo deve sentire.\n"
+        self.assertEqual(len(flags(draft)), 2)
+        self.assertEqual(flags(draft, "--lang", "en"), [])
+
+    def test_tells_that_match_no_words_are_flagged_on_italian_text(self):
+        draft = ("Quest'anno ho cambiato tre cose nel mio lavoro da freelance:\n"
+                 "✅ prezzi più alti\n"
+                 "✅ meno clienti\n"
+                 "✅ contratti di due pagine\n"
+                 "Il mio consiglio per il prossimo anno? VENDI PIÙ CARO 🔥\n"
+                 "#reel #instagram #creator #consigli #crescita\n")
+        self.assertEqual(flags(draft), [
+            ("Rocket / fire / bulb / sparkle / dart emoji", 1),
+            ("Hashtag wall (5+)", 1),
+            ("Emoji bullet list", 3),
+            ("Three or more shouted words in a row", 1),
+        ])
+
+    def test_even_italian_sentence_lengths_are_flagged(self):
+        # 6, 6, 7 and 7 words.
+        self.assertEqual(flags("Ho scritto quattro caption nuove oggi. Ho pubblicato ognuna "
+                               "prima di pranzo. Ho contato i salvataggi di ogni post. Ho "
+                               "tenuto le due che andavano meglio.\n"),
+                         [("Uniform sentence length (variation 0.08)", 4)])
 
 
 if __name__ == "__main__":

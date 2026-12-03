@@ -77,6 +77,12 @@ def stock_terms(lex, lang):
     return [e for e in lex["words"] + lex["phrases"] if e["lang"] == lang]
 
 
+def structures(lex, lang):
+    """The structural tells that apply to `lang`: its own, and those with no
+    language because they match no words (emoji, capitals, hashtags)."""
+    return [s for s in lex["structures"] if s.get("lang", lang) == lang]
+
+
 GAP = "…"  # in a lexicon term, one to five words of the writer's own
 GAP_RE = r"\s+((?:[^\s.,;:!?]+\s+){0,4}[^\s.,;:!?]+)\s+"
 
@@ -176,7 +182,7 @@ def check_voice(text, lex, lang):
     person = len(PRONOUNS[lang].findall(text)) * per100
     tells = 0
     names = []
-    for s in lex["structures"]:
+    for s in structures(lex, lang):
         try:
             n = len(re.compile(s["regex"], re.MULTILINE).findall(text))
         except re.error:

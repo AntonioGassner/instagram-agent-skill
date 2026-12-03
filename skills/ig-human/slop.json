@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "note": "Lexicon used by humanize.py and detect.py. Each word and phrase says its language (\"en\" or \"it\") and applies only to text in that language. Replacements are plain words in the entry's language and keep the sentence grammatical: an Italian replacement has the gender and number of what it replaces. An entry with a \"fix\" instead of a \"replace\" has no plain word that agrees in every sentence, so it is flagged for a rewrite by hand, not replaced. A \"…\" in a find stands for one to five of the writer's own words, put back where the replacement has \"…\". The last block of each language in each list is Instagram-specific: caption and voiceover slop that does not show up on other platforms. Edit freely - it is meant to be yours.",
+  "note": "Lexicon used by humanize.py and detect.py. Each word and phrase says its language (\"en\" or \"it\") and applies only to text in that language. So does each structural tell that matches words; a tell with no language matches none (emoji, capitals, hashtags) and applies to every draft.Replacements are plain words in the entry's language and keep the sentence grammatical: an Italian replacement has the gender and number of what it replaces. An entry with a \"fix\" instead of a \"replace\" has no plain word that agrees in every sentence, so it is flagged for a rewrite by hand, not replaced. A \"…\" in a find stands for one to five of the writer's own words, put back where the replacement has \"…\". The last block of each language in each list is Instagram-specific: caption and voiceover slop that does not show up on other platforms. Edit freely - it is meant to be yours.",
   "invisible": [
     {
       "cp": "U+200B",
@@ -1911,37 +1911,43 @@
       "id": "not-just",
       "regex": "(?i)\\bit'?s not (?:just|only) [^.!?\\n]{2,60}[,.] it'?s\\b",
       "name": "\"It's not just X, it's Y\"",
-      "fix": "Say the one thing you actually mean. Delete the setup half."
+      "fix": "Say the one thing you actually mean. Delete the setup half.",
+      "lang": "en"
     },
     {
       "id": "not-only",
       "regex": "(?i)\\bnot only\\b[^.!?\\n]{2,80}\\bbut also\\b",
       "name": "\"Not only X but also Y\"",
-      "fix": "Split into two sentences, or drop the weaker half."
+      "fix": "Split into two sentences, or drop the weaker half.",
+      "lang": "en"
     },
     {
       "id": "isnt-about",
       "regex": "(?i)\\b(?:this|it) is(?:n'?t| not) about [^.!?\\n]{2,60}[.!] it'?s about\\b",
       "name": "\"It isn't about X. It's about Y.\"",
-      "fix": "Lead with Y. The reversal is the tell."
+      "fix": "Lead with Y. The reversal is the tell.",
+      "lang": "en"
     },
     {
       "id": "the-result",
       "regex": "(?i)^\\s*(?:the result|the best part|the kicker|the catch)\\?\\s*$",
       "name": "One-word rhetorical question line",
-      "fix": "Answer it inline instead of staging a reveal."
+      "fix": "Answer it inline instead of staging a reveal.",
+      "lang": "en"
     },
     {
       "id": "heres-what",
       "regex": "(?i)\\bhere'?s what (?:i|we) learned\\b",
       "name": "\"Here's what I learned\"",
-      "fix": "State the lesson. Skip the announcement."
+      "fix": "State the lesson. Skip the announcement.",
+      "lang": "en"
     },
     {
       "id": "triad",
       "regex": "(?i)\\b\\w+, \\w+, and \\w+\\.",
       "name": "Rule-of-three triad",
-      "fix": "Two items or four. Three is the model's default rhythm."
+      "fix": "Two items or four. Three is the model's default rhythm.",
+      "lang": "en"
     },
     {
       "id": "rocket",
@@ -1959,31 +1965,36 @@
       "id": "as-an-ai",
       "regex": "(?i)\\bas an ai\\b|\\bas a language model\\b",
       "name": "Model self-reference",
-      "fix": "Delete the sentence."
+      "fix": "Delete the sentence.",
+      "lang": "en"
     },
     {
       "id": "in-summary",
       "regex": "(?i)^\\s*(?:in summary|to summarize|in conclusion)\\b",
       "name": "Essay-closer opener",
-      "fix": "A post does not need a conclusion paragraph."
+      "fix": "A post does not need a conclusion paragraph.",
+      "lang": "en"
     },
     {
       "id": "engagement-bait",
       "regex": "(?i)\\b(?:agree\\?|thoughts\\?|who else\\b|am i wrong\\?)\\s*$",
       "name": "Reflex engagement bait",
-      "fix": "Ask a question only you could ask, about the specific thing above it."
+      "fix": "Ask a question only you could ask, about the specific thing above it.",
+      "lang": "en"
     },
     {
       "id": "stop-scroll",
       "regex": "(?im)^\\s*(?:stop scrolling|don'?t scroll|wait[,.]? don'?t scroll)\\b",
       "name": "\"Stop scrolling\" opener",
-      "fix": "The scroll-stop has to be the claim itself. Asking for attention is the tell that you have not earned it."
+      "fix": "The scroll-stop has to be the claim itself. Asking for attention is the tell that you have not earned it.",
+      "lang": "en"
     },
     {
       "id": "in-this-video",
       "regex": "(?i)\\b(?:in (?:this|today'?s) (?:video|reel|post)|today i'?m going to show you|i'?m going to (?:show|teach) you how)\\b",
       "name": "Video preamble (\"in this video I'm going to show you\")",
-      "fix": "Delete it and start at the payoff. The first two seconds decide the whole reel."
+      "fix": "Delete it and start at the payoff. The first two seconds decide the whole reel.",
+      "lang": "en"
     },
     {
       "id": "emoji-bullets",
@@ -1993,7 +2004,7 @@
     },
     {
       "id": "caps-shout",
-      "regex": "\\b[A-Z]{3,}\\b(?:\\s+\\b[A-Z]{3,}\\b){2,}",
+      "regex": "\\b[A-ZÀ-ÖØ-Þ]{3,}\\b(?:\\s+\\b[A-ZÀ-ÖØ-Þ]{3,}\\b){2,}",
       "name": "Three or more shouted words in a row",
       "fix": "Caps are a volume knob, not a highlighter. One word, at most."
     },
@@ -2001,7 +2012,92 @@
       "id": "follow-bait",
       "regex": "(?i)\\b(?:follow for more|tag someone who|double tap if|share this if|comment below if)\\b",
       "name": "Reflex follow or tag bait",
-      "fix": "Ask for the one action this post actually earns. The generic ask trains the audience to ignore every ask."
+      "fix": "Ask for the one action this post actually earns. The generic ask trains the audience to ignore every ask.",
+      "lang": "en"
+    },
+    {
+      "id": "not-just",
+      "regex": "(?i)\\bnon (?:è|si tratta) (?:solo|soltanto|semplicemente) [^.!?\\n]{2,60}[,.] (?:ma )?(?:è|si tratta|di)\\b",
+      "name": "\"Non è solo X, è Y\"",
+      "fix": "Say the one thing you actually mean. Delete the setup half.",
+      "lang": "it"
+    },
+    {
+      "id": "not-only",
+      "regex": "(?i)\\bnon (?:solo|soltanto)\\b[^.!?\\n]{2,80}\\b(?:ma anche|bensì)\\b",
+      "name": "\"Non solo X ma anche Y\"",
+      "fix": "Split into two sentences, or drop the weaker half.",
+      "lang": "it"
+    },
+    {
+      "id": "isnt-about",
+      "regex": "(?i)\\bnon (?:si tratta|è (?:una )?questione) di [^.!?\\n]{2,60}[.!] (?:si tratta|è (?:una )?questione) di\\b",
+      "name": "\"Non si tratta di X. Si tratta di Y.\"",
+      "fix": "Lead with Y. The reversal is the tell.",
+      "lang": "it"
+    },
+    {
+      "id": "the-result",
+      "regex": "(?i)^\\s*(?:(?:il )?risultato|la parte migliore|il bello|il colpo di scena|il trucco|il segreto|la fregatura|il problema)\\?\\s*$",
+      "name": "One-word rhetorical question line",
+      "fix": "Answer it inline instead of staging a reveal.",
+      "lang": "it"
+    },
+    {
+      "id": "heres-what",
+      "regex": "(?i)\\becco (?:cosa |cos['’]|quello che )(?:ho|abbiamo) (?:imparato|capito)\\b",
+      "name": "\"Ecco cosa ho imparato\"",
+      "fix": "State the lesson. Skip the announcement.",
+      "lang": "it"
+    },
+    {
+      "id": "triad",
+      "regex": "(?i)\\b\\w+, \\w+ ed? \\w+\\.",
+      "name": "Rule-of-three triad",
+      "fix": "Two items or four. Three is the model's default rhythm.",
+      "lang": "it"
+    },
+    {
+      "id": "as-an-ai",
+      "regex": "(?i)\\bin quanto (?:ia|ai|intelligenza artificiale|modello (?:linguistico|di linguaggio))\\b|\\bcome modello (?:linguistico|di linguaggio)\\b|\\bsono un['’]intelligenza artificiale\\b",
+      "name": "Model self-reference",
+      "fix": "Delete the sentence.",
+      "lang": "it"
+    },
+    {
+      "id": "in-summary",
+      "regex": "(?i)^\\s*(?:in sintesi|riassumendo|per riassumere|in conclusione|per concludere|tirando le somme)\\b",
+      "name": "Essay-closer opener",
+      "fix": "A post does not need a conclusion paragraph.",
+      "lang": "it"
+    },
+    {
+      "id": "engagement-bait",
+      "regex": "(?i)(?:\\bd['’]accordo|\\bche ne (?:pensi|pensate)|\\bchi altro\\b[^.!?\\n]*|\\bsbaglio)\\?\\s*$",
+      "name": "Reflex engagement bait",
+      "fix": "Ask a question only you could ask, about the specific thing above it.",
+      "lang": "it"
+    },
+    {
+      "id": "stop-scroll",
+      "regex": "(?im)^\\s*(?:aspetta[,.!]?\\s+)?(?:(?:smetti di|non) (?:scrollare|scorrere)\\b|fermati\\s*[,.!])",
+      "name": "\"Smetti di scrollare\" opener",
+      "fix": "The scroll-stop has to be the claim itself. Asking for attention is the tell that you have not earned it.",
+      "lang": "it"
+    },
+    {
+      "id": "in-this-video",
+      "regex": "(?i)\\b(?:in quest[oa] (?:video|reel|post|carosello)|nel (?:video|reel|post) di oggi|oggi (?:ti|vi) (?:mostro|faccio vedere|spiego)|(?:ti|vi) (?:mostro|faccio vedere|insegno) come)\\b",
+      "name": "Video preamble (\"in questo video ti mostro\")",
+      "fix": "Delete it and start at the payoff. The first two seconds decide the whole reel.",
+      "lang": "it"
+    },
+    {
+      "id": "follow-bait",
+      "regex": "(?i)\\b(?:segui(?:mi|ci) per (?:altri|altre|altro)|tagga (?:qualcuno|un amico|un['’]amica|chi)|doppio tap se|condividi(?:lo)? se|commenta se|metti (?:un )?like se)\\b",
+      "name": "Reflex follow or tag bait",
+      "fix": "Ask for the one action this post actually earns. The generic ask trains the audience to ignore every ask.",
+      "lang": "it"
     }
   ]
 }

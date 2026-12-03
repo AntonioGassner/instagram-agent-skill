@@ -37,7 +37,7 @@ import re
 import sys
 import unicodedata
 
-from detect import GAP, language, stock_terms, term_pattern
+from detect import GAP, language, stock_terms, structures, term_pattern
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
@@ -185,14 +185,14 @@ def pass_lexical(text, lex, lang):
     text = re.sub(r"\n{3,}", "\n\n", text)
     # An em dash that became a comma, followed by a sentence connective, leaves
     # a splice ("is important, also, it's proof"). Promote it to a full stop.
-    text = re.sub(r",\s*(also|so|still|basically|in the end)\s*,\s*",
+    text = re.sub(r",\s*(also|so|still|basically|in the end|inoltre|quindi|comunque)\s*,\s*",
                   lambda m: ". " + m.group(1)[0].upper() + m.group(1)[1:] + ", ", text)
     return text, hits, flags
 
 
-def scan_structures(text, lex):
+def scan_structures(text, lex, lang):
     flags = []
-    for s in lex["structures"]:
+    for s in structures(lex, lang):
         try:
             pattern = re.compile(s["regex"], re.MULTILINE)
         except re.error:
@@ -241,7 +241,7 @@ def humanize(text, lex, lang):
         "invisible": inv,
         "typographic": typo,
         "lexical": lexi,
-        "structures": scan_structures(text, lex) + rewrites,
+        "structures": scan_structures(text, lex, lang) + rewrites,
     }
 
 

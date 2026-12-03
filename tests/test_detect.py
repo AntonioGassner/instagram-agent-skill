@@ -188,6 +188,19 @@ class ItalianDrafts(unittest.TestCase):
                          "6.4 personal pronouns per 100 words, 0 structural tell(s)")
         self.assertEqual(voice["score"], 87.8)
 
+    def test_italian_voice_counts_italian_structural_tells(self):
+        r = panel("In questo video ti mostro come ho alzato i prezzi del mio studio senza "
+                  "perdere clienti.\n"
+                  "Il risultato?\n"
+                  "Ho chiuso marzo con 18.000 euro, il doppio dell'anno scorso.\n"
+                  "Non si tratta di soldi. Si tratta di fiducia.\n"
+                  "Seguimi per altri contenuti come questo.\n")
+        # The preamble counts twice, "in questo video" and "ti mostro come", as the
+        # English one does.
+        self.assertTrue(r["checks"]["VOICE"]["detail"].endswith(
+            "5 structural tell(s) [isnt-about, the-result, in-this-video, follow-bait]"),
+            r["checks"]["VOICE"]["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()
