@@ -12,6 +12,12 @@ description: >-
 The control room. Everything else in this pack executes; this decides what gets
 executed. Run it once a week, on the same day.
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
 ## Input
 
 If `~/.claude/instagram/voice.md`, `swipe.md` and `log.md` exist, read them.

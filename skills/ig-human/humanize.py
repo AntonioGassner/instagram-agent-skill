@@ -12,11 +12,14 @@ Three passes, in this order:
   2. TYPOGRAPHIC em dash -> comma, en dash -> hyphen, curly quotes -> straight,
                  ellipsis -> three dots, bullet -> hyphen.
   3. LEXICAL     replace the slop lexicon in slop.json with plain words,
-                 preserving capitalisation and leaving URLs untouched.
+                 preserving capitalisation and leaving URLs untouched. Only
+                 the entries in the draft's language apply: Italian or
+                 English, worked out from the text unless --lang says.
 
 Structural tells (rule-of-three, "not just X, it's Y", hashtag walls) are
 REPORTED, never auto-rewritten - rewriting a sentence's shape needs judgement,
-so that is the model's job, not a regex's.
+so that is the model's job, not a regex's. So are the lexicon entries that no
+plain word replaces in every sentence ("a 360 gradi" -> completo or completa).
 
 Usage
   python3 humanize.py draft.txt
@@ -24,6 +27,7 @@ Usage
   pbpaste | python3 humanize.py - --report
   python3 humanize.py draft.txt --json
   python3 humanize.py draft.txt -o clean.txt
+  python3 humanize.py draft.txt --lang it     # Italian lexicon, not worked out
 """
 
 import argparse
@@ -32,6 +36,8 @@ import os
 import re
 import sys
 import unicodedata
+
+from detect import GAP, language, stock_terms, structures, term_pattern
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
@@ -126,21 +132,41 @@ def _match_case(src, repl):
     return repl
 
 
-def pass_lexical(text, lex):
-    """Replace slop words and phrases. Longest first so phrases win."""
-    hits = []
-    entries = sorted(lex["phrases"] + lex["words"],
-                     key=lambda e: len(e["find"]), reverse=True)
+def _fill_gap(m, replace):
+    """Put the writer's words matched by a GAP back into the replacement."""
+    return replace.replace(GAP, m.group(1)) if m.re.groups else replace
+
+
+def pass_lexical(text, lex, lang):
+    """Replace slop words and phrases. Longest first so phrases win.
+
+    An entry with a "fix" instead of a "replace" has no plain word that agrees
+    with every sentence it can sit in: it is flagged for a rewrite and kept as
+    written. Returns (text, hits, flags).
+    """
+    hits, flags, kept = [], [], []
+
+    def keep(m):
+        kept.append(m.group(0))
+        return f"\x00KEEP{len(kept) - 1}\x00"     # no shorter entry rewrites inside it
+
+    entries = sorted(stock_terms(lex, lang), key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
         find = entry["find"]
-        pattern = re.compile(r"\b" + re.escape(find).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
+        pattern = term_pattern(find)
         found = pattern.findall(text)
         if not found:
             continue
+        if "fix" in entry:
+            flags.append({"name": f'"{find}"', "count": len(found), "fix": entry["fix"]})
+            text = pattern.sub(keep, text)
+            continue
         hits.append({"find": find, "replace": entry["replace"] or "(deleted)",
                      "count": len(found), "family": entry["family"]})
-        text = pattern.sub(lambda m: _match_case(m.group(0), entry["replace"]), text)
+        text = pattern.sub(lambda m: _match_case(m.group(0), _fill_gap(m, entry["replace"])),
+                           text)
+    for i, phrase in enumerate(kept):
+        text = text.replace(f"\x00KEEP{i}\x00", phrase)
     # Clean up after deletions. Deleting a whole clause leaves orphaned
     # punctuation behind ("system. ." or a line that now opens on a comma),
     # and that reads worse than the slop did.
@@ -159,14 +185,14 @@ def pass_lexical(text, lex):
     text = re.sub(r"\n{3,}", "\n\n", text)
     # An em dash that became a comma, followed by a sentence connective, leaves
     # a splice ("is important, also, it's proof"). Promote it to a full stop.
-    text = re.sub(r",\s*(also|so|still|basically|in the end)\s*,\s*",
+    text = re.sub(r",\s*(also|so|still|basically|in the end|inoltre|quindi|comunque)\s*,\s*",
                   lambda m: ". " + m.group(1)[0].upper() + m.group(1)[1:] + ", ", text)
-    return text, hits
+    return text, hits, flags
 
 
-def scan_structures(text, lex):
+def scan_structures(text, lex, lang):
     flags = []
-    for s in lex["structures"]:
+    for s in structures(lex, lang):
         try:
             pattern = re.compile(s["regex"], re.MULTILINE)
         except re.error:
@@ -196,26 +222,26 @@ def restore_capitals(original, text):
     a deliberately lower-case voice is a style, not an artefact, and shouting
     over it would be exactly the kind of thing this script exists to stop.
     """
-    starts = re.findall(r"(?:^|[.!?]\s+|\n)\s*([A-Za-z])", original)
+    starts = re.findall(r"(?:^|[.!?]\s+|\n)\s*([A-Za-zÀ-ÖØ-öø-ÿ])", original)
     if not starts or sum(1 for c in starts if c.isupper()) * 2 < len(starts):
         return text
-    return re.sub(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)|(?<=\n))\s*([a-z])",
+    return re.sub(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)|(?<=\n))\s*([a-zà-öø-ÿ])",
                   lambda m: m.group(0)[:-1] + m.group(1).upper(), text)
 
 
-def humanize(text, lex):
+def humanize(text, lex, lang):
     raw_for_case = text
     text, urls = protect_urls(text)
     text, inv = pass_invisible(text, lex)
     text, typo = pass_typographic(text, lex)
-    text, lexi = pass_lexical(text, lex)
+    text, lexi, rewrites = pass_lexical(text, lex, lang)
     text = restore_capitals(raw_for_case, text)
     text = restore_urls(text, urls)
     return text.strip() + "\n", {
         "invisible": inv,
         "typographic": typo,
         "lexical": lexi,
-        "structures": scan_structures(text, lex),
+        "structures": scan_structures(text, lex, lang) + rewrites,
     }
 
 
@@ -258,16 +284,20 @@ def main():
     ap.add_argument("input", nargs="?", default="-", help="file, or - for stdin")
     ap.add_argument("-o", "--out", help="write cleaned text here instead of stdout")
     ap.add_argument("--report", action="store_true", help="print what changed, to stderr")
-    ap.add_argument("--json", action="store_true", help="emit {text, report} as JSON")
+    ap.add_argument("--json", action="store_true", help="emit {text, lang, report} as JSON")
     ap.add_argument("--lexicon", default=LEX, help="path to slop.json")
+    ap.add_argument("--lang", choices=["it", "en"],
+                    help="apply the Italian or English lexicon (default: worked out from the text)")
     args = ap.parse_args()
 
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
     lex = load_lexicon(args.lexicon)
-    clean, report = humanize(raw, lex)
+    lang = args.lang or language(raw)
+    clean, report = humanize(raw, lex, lang)
 
     if args.json:
-        print(json.dumps({"text": clean, "report": report}, indent=2, ensure_ascii=False))
+        print(json.dumps({"text": clean, "lang": lang, "report": report}, indent=2,
+                         ensure_ascii=False))
         return
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:

@@ -22,6 +22,19 @@ python3 hookscore.py --hook "one line"      # score a single one
 python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
 ```
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
+Both tools read Italian and English. `hookscore.py` works out each hook's
+language from its function words; `--lang it` or `--lang en` overrides it.
+`beats.py` reads both with no switch, but its default rate of 165 words per
+minute is an English one: for an Italian script, pass the rate from the user's
+`voice.md` with `--wpm`, or ask them to time themselves. What the tools print
+stays in English; tell the user what it means in their language.
+
 ## Before you write
 
 1. Read `~/.claude/instagram/voice.md` if it exists. That is the user's voice
@@ -32,7 +45,10 @@ python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
 2. Read `hooks.json` in this folder. 26 formulas, each with a template, a filled
    example, the on-screen version, what it is for, and how it gets ruined.
    Four of them are in there because they kept turning up in real hooks, not
-   because they completed a pattern.
+   because they completed a pattern. When the user writes in Italian, write
+   from `template_it`, `example_it` and `on_screen_it` instead: the same
+   formula as an Italian creator says it. Do not translate the English
+   template, or the hook comes out as translated English.
 3. If the idea is thin, do not pad it. Ask one batched question: what happened,
    to whom, and what did it cost or return. A Reel needs one specific true
    thing. Get it before writing.

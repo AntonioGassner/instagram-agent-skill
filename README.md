@@ -17,6 +17,9 @@ see it.
 
 **Nothing gets posted until you say yes.** These skills write. You post.
 
+It works in English and in Italian. Write to it in Italian and you get Italian
+back, and the tools read Italian text. See [In Italian](#in-italian).
+
 ## Install
 
 Paste this into Claude:
@@ -46,11 +49,12 @@ Project-local instead of global: copy the same folders into your repo's
 of a chat and it runs as a mode. You lose the five Python tools, which is most
 of the point of `/ig-reel` and `/ig-human`, but the rest works.
 
-Then spend ten minutes on `templates/voice.md`. Copy it to
-`~/.claude/instagram/voice.md` and fill it in, or send Claude three of your own
-reels and say "write my voice.md from these". Every skill reads that file. It
-matters more here than on other platforms, because you have to say the words
-out loud.
+Then spend ten minutes on `templates/voice.md`, or on `templates/voice.it.md` if
+you post in Italian: same fields, in Italian, with Italian examples. Copy the
+one you picked to `~/.claude/instagram/voice.md` and fill it in, or send Claude
+three of your own reels and say "write my voice.md from these". Every skill
+reads that file. It matters more here than on other platforms, because you have
+to say the words out loud.
 
 ## The thirteen
 
@@ -166,7 +170,8 @@ python3 detect.py before.txt after.txt       # prove the delta
   survive copy-paste and they are invisible in every editor you own.
 - **Typography.** Em dash to comma, en dash to hyphen, curly quotes to
   straight, ellipsis to three dots, and the orphaned punctuation that leaves.
-- **The lexicon.** 154 stock words and phrases with plain-English replacements.
+- **The lexicon.** 154 stock words and phrases with plain-English replacements,
+  and 138 Italian ones with plain-Italian replacements.
   The last block of it is Instagram-specific: "stop scrolling", "in today's
   video", "follow for more", "tag someone who needs this", "the algorithm
   loves", "run don't walk". It lives in
@@ -218,6 +223,93 @@ SWIPE FILE  ·  4 reels  ·  4 accounts  ·  baseline: account median
      1.3x  hook  13  -   unclassified           @b               1,200,000
            "in this video I am going to show you my morning routine"
 ```
+
+## In Italian
+
+Every tool reads Italian next to English. Write the hook, the script, the
+caption or the draft in Italian and run the same command; there is nothing to
+switch on. Each skill writes in the language you write to it in. The labels,
+notes and verdicts the tools print stay in English: the skill reads them and
+tells you what they mean in your language.
+
+**What each tool does on Italian text:**
+
+- `hookscore.py` scores an Italian hook on the same five properties. It counts
+  numbers said out loud ("tre", "mille"), euro amounts ("18.000 €", "50
+  euro"), Italian stakes words ("perso", "errore"), "tu", "ti", "voi" and "io",
+  "ho", "noi", and an imperative opening any sentence, with or without a
+  pronoun on the end ("Fermati.", "Salvalo prima di..."). Italian greetings and
+  video preambles are dealbreakers: "Buongiorno a tutti", "in questo video",
+  "oggi vi parlo di", "smetti di scrollare".
+- `beats.py` counts "è", "più" and "perché" as one word each and "18.000" as one
+  number, and does not split a sentence on the dot inside it. Its loop check
+  skips Italian articles, prepositions and pronouns and reads "l'errore" as
+  "errore", so a last line that shares only "il" or "c'è" with the hook is not a
+  loop, and one that shares "errore" is.
+- `caption.py` finds Italian asks under the same kinds as English ones:
+  "Commenta CONTRATTO", "salvalo", "condividilo", "scrivimi in DM". An ask
+  written in both languages counts once. Accented hashtags ("#caffè") are
+  whole, Italian filler tags (#perte, #neiperte, #virale, #tendenza) are flagged
+  as generic, and a bare ".it" or ".eu" link with a path is a dead link.
+- `humanize.py` swaps or deletes the 138 Italian stock words and phrases on an
+  Italian draft ("nell'era digitale", "fondamentale", "scopriamo insieme",
+  "porta il tuo profilo al livello successivo", "seguimi per altri
+  contenuti"), each replacement in the same gender and number as what it
+  replaces. A few have no plain word that fits every sentence ("a 360 gradi",
+  "all'avanguardia") and come back flagged instead. It flags the Italian
+  structural tells: "Non è solo X, è Y", "non solo... ma anche", "Il
+  risultato?" on its own line, "X, Y e Z", "In sintesi", "Che ne pensate?",
+  "Tagga qualcuno", "Oggi ti faccio vedere come".
+- `detect.py` runs the same five checks. On an Italian draft SLOP DENSITY counts
+  the Italian lexicon, even with a phone's curly apostrophe ("nell’era
+  digitale"), and VOICE counts Italian pronouns, possessives and clitics in
+  place of English contractions, which Italian does not have. The panel prints
+  the language it scored in.
+- `swipe.py` names the formula of an Italian hook: each of the 26 formulas has
+  an Italian pattern beside the English one. It scores each hook in its own
+  language, and keeps accented handles and hooks intact in the swipe file.
+- `hooks.json` gives each formula an Italian template, example and on-screen
+  line. `/ig-reel` writes from those for an Italian creator rather than
+  translating the English template.
+
+**How the language is worked out.** From the text's function words: Italian
+when it holds more of "il", "la", "di", "che", "non", "è", "più" and the like
+than of "the", "and", "of", "is", "you" and the like.
+
+- `humanize.py` and `detect.py` take one language per draft, and a tie is
+  English. In a before-and-after comparison each draft gets its own.
+- `hookscore.py` takes one per hook. A hook with as many function words of one
+  language as of the other ("Fermati." has none) gets both languages' lists.
+- `--lang it` or `--lang en` overrides it on those three tools.
+- `beats.py` and `caption.py` have no language: their lists hold both and apply
+  to every text. `swipe.py` has no switch either; it hands each hook to
+  `hookscore.py`, which works out that hook's language.
+
+**The limits that remain:**
+
+- **One language per draft.** English stock words in an Italian draft ("un deep
+  dive") are left in, and with `--lang en` the Italian ones are skipped instead.
+- **Person is read from pronouns, not verbs.** Italian drops the pronoun, so
+  "Stai scrivendo i caption nel modo sbagliato" speaks to the viewer and
+  `hookscore.py` scores it as third person. VOICE in `detect.py` counts the
+  same way. Read those two numbers with that in mind.
+- **Numbers written as one word.** Italian writes "diecimila", "duemila" and
+  "ventitré" as single words, and the hook scorer does not count them, nor
+  "zero" in an Italian hook. Digits always count: "10.000 follower" does.
+- **The speaking rate is English.** `beats.py` times at 165 words per minute by
+  default. Italian words have more syllables, so an Italian script probably
+  takes longer to say than the sheet shows. Time yourself reading one and pass
+  `--wpm`.
+- **Search terms match as typed.** `caption.py --keywords "contratto"` does not
+  find "contratti". Give the form the caption uses.
+- **Counts in the swipe file are digits.** "48.000" and "48,000" both read as
+  forty-eight thousand; "48k" and "1,2 Mln" do not. Write the whole number.
+- **Not measured.** The numbers in the next section come from English hooks.
+  Nobody has measured the hook scorer or the Italian formula patterns on a
+  corpus of real Italian hooks, so how many of them the classifier names is
+  unknown.
+- **Italian and English only.** Text in any other language is read as one of
+  the two and the numbers mean nothing.
 
 ## What I actually measured, which is the part worth reading
 
@@ -314,16 +406,21 @@ doing when you read it, Instagram is right.
 
 ```
 skills/ig-reel/hooks.json          26 hook formulas: template, example, on-screen line,
-                                   what it is for, how it gets ruined, and a match regex
+                                   what it is for, how it gets ruined, and a match regex,
+                                   each with an Italian template, example, on-screen
+                                   line and match regex beside it
 skills/ig-reel/hookscore.py        the five-property hook panel
 skills/ig-reel/beats.py            script to timed beat sheet
 skills/ig-caption/caption.py       the truncation preview and the caption linter
-skills/ig-human/slop.json          the lexicon: 154 terms, 18 invisible classes, 16 tells
+skills/ig-human/slop.json          the lexicon: 154 English and 138 Italian terms,
+                                   18 invisible classes, 28 tells (12 English,
+                                   12 Italian, 4 for any language)
 skills/ig-human/humanize.py        the three cleaning passes
 skills/ig-human/detect.py          the five-check panel
 skills/ig-viral/swipe.py           outlier ranking and formula classification
 skills/ig-profile/rubric.json      the 100-point profile score
 templates/voice.md                 your voice profile. Fill this in first.
+templates/voice.it.md              the same profile in Italian, if you post in Italian
 ```
 
 ## Credit

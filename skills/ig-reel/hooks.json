@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "note": "26 hook formulas for Reels. A Reel has two hooks that fire at the same time and they are not the same sentence: the first thing you say, and the first thing on screen. The spoken hook has about two seconds. The on-screen hook has about one, because it is read before it is heard. Every formula here carries a template, a filled example, the on-screen version, what it is for, and the way it usually gets ruined. Each formula also carries a `match` regex, so the same vocabulary can name a hook found in the wild and not only write a new one. Walk them in `classify_order`, which is most specific first, case-insensitive.",
+  "note": "26 hook formulas for Reels. A Reel has two hooks that fire at the same time and they are not the same sentence: the first thing you say, and the first thing on screen. The spoken hook has about two seconds. The on-screen hook has about one, because it is read before it is heard. Every formula here carries a template, a filled example, the on-screen version, what it is for, and the way it usually gets ruined. Each formula also carries a `match` regex, so the same vocabulary can name a hook found in the wild and not only write a new one, and a `match_it` regex for the same shape as Italians say it. Walk them in `classify_order`, which is most specific first, case-insensitive, and try both regexes of each formula before moving to the next. `template_it`, `example_it` and `on_screen_it` are the same formula as an Italian creator says it: write from them when the user writes in Italian.",
   "rules": [
     "Write the spoken line and the on-screen line separately. On screen is the shorter, blunter one, six words or fewer, no punctuation it does not need.",
     "No setup. The video starts at the sentence you would normally reach at second six.",
@@ -16,9 +16,13 @@
       "template": "{Specific amount} is what {one mistake} cost me.",
       "example": "$18,000 is what one missing clause cost me.",
       "on_screen": "$18,000 MISTAKE",
+      "template_it": "{Cifra precisa}. Ecco quanto mi è costato {un solo errore}.",
+      "example_it": "4.800 euro. Ecco quanto mi è costata una clausola che non avevo letto.",
+      "on_screen_it": "ERRORE DA 4.800 €",
       "best_for": "Trust, fast. People finish the videos where you are the one who looks bad.",
       "trap": "A fake cost. 'It cost me my peace of mind' is not a number and everybody can hear that.",
-      "match": "\\$\\s?\\d[\\d,]*\\s+(?:is|was) what\\b|\\bcost (?:me|us|him|her|them)\\b|\\blost\\b[^.!?]{0,20}\\$\\s?\\d"
+      "match": "\\$\\s?\\d[\\d,]*\\s+(?:is|was) what\\b|\\bcost (?:me|us|him|her|them)\\b|\\blost\\b[^.!?]{0,20}\\$\\s?\\d",
+      "match_it": "(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))[^.!?]{0,12}?\\b(?:è|era|sono|erano) quello che\\b|\\b(?:mi|ci|ti|vi|gli|le) (?:è|sono) costat[oaie]\\b|\\b(?:mi|ci|ti|vi|gli|le) cost(?:ò|arono)\\b|\\b(?:ho|abbiamo|ha|hanno) perso\\b[^.!?]{0,30}?(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))"
     },
     {
       "id": 2,
@@ -26,9 +30,13 @@
       "template": "Stop {common action}. Do {alternative} instead.",
       "example": "Stop posting three times a day. Post twice and reply to every comment for an hour.",
       "on_screen": "STOP POSTING DAILY",
+      "template_it": "Smettila di {abitudine comune}. {Fai l'alternativa}.",
+      "example_it": "Smettila di postare tre volte al giorno. Posta due volte e passa un'ora a rispondere ai commenti.",
+      "on_screen_it": "BASTA TRE POST AL GIORNO",
       "best_for": "Saves and arguments. The imperative gets attention that a statement does not.",
       "trap": "Telling people to stop doing something nobody does. The habit has to be one the viewer recognises in themselves.",
-      "match": "^\\s*(?:stop|quit|never|don'?t|dont|please)\\b[^.!?]{0,30}\\b(?:do|be|make|buy|use|start|say|post|send|take|charge)?\\b|\\b(?:do not|don'?t|dont|never) (?:do|be|make|buy|use|start|say|post|take)\\b|\\bquit your\\b"
+      "match": "^\\s*(?:stop|quit|never|don'?t|dont|please)\\b[^.!?]{0,30}\\b(?:do|be|make|buy|use|start|say|post|send|take|charge)?\\b|\\b(?:do not|don'?t|dont|never) (?:do|be|make|buy|use|start|say|post|take)\\b|\\bquit your\\b",
+      "match_it": "^\\s*(?:smetti|smettila|smettete|smettetela)\\b|^\\s*mai\\s+\\w+(?:are|ere|ire)\\b|^\\s*basta\\s+(?:con\\b|\\w+(?:are|ere|ire)\\b)|^\\s*non\\s+\\w+(?:are|ere|ire)(?:l[oaie]|ne|ci|ti|vi|si)?\\b|\\bnon\\s+(?:fare|farlo|comprare|usare|postare|dire|mandare|iniziare|prendere|pagare)\\b|\\b(?:fai|fate)\\s+invece\\b"
     },
     {
       "id": 3,
@@ -36,9 +44,13 @@
       "template": "Nobody tells you that {uncomfortable truth about the thing they want}.",
       "example": "Nobody tells you that your first 30 reels are supposed to flop.",
       "on_screen": "YOUR FIRST 30 WILL FLOP",
+      "template_it": "Nessuno te lo dice, ma {verità scomoda su quello che vuoi}.",
+      "example_it": "Nessuno te lo dice, ma i primi trenta reel devono andare male.",
+      "on_screen_it": "I PRIMI 30 ANDRANNO MALE",
       "best_for": "New audiences. It positions you as the person who says the quiet part.",
       "trap": "Picking a truth everybody already says. If the comments are agreeing before you finish, it was not a secret.",
-      "match": "\\b(?:nobody|no one|nobody ever)\\s+(?:ever\\s+)?(?:tells|told|talks|talked|says|said|mentions|teaches)\\b|\\bwhat (?:nobody|no one) (?:tells|says)\\b"
+      "match": "\\b(?:nobody|no one|nobody ever)\\s+(?:ever\\s+)?(?:tells|told|talks|talked|says|said|mentions|teaches)\\b|\\bwhat (?:nobody|no one) (?:tells|says)\\b",
+      "match_it": "\\bnessuno\\s+(?:mai\\s+)?(?:(?:ti|vi|ci|mi|te\\s+lo|ve\\s+lo|ce\\s+lo|me\\s+lo|ne)\\s+)?(?:(?:ha|aveva)\\s+(?:mai\\s+)?)?(?:dice|dicono|detto|diceva|parla|parlato|racconta|raccontato|spiega|spiegato|insegna|insegnato)\\b"
     },
     {
       "id": 4,
@@ -46,9 +58,13 @@
       "template": "{This thing} replaced {expensive thing} for {price}.",
       "example": "This $12 tool replaced the editor I was paying $2,000 a month.",
       "on_screen": "$2,000 -> $12",
+      "template_it": "{Questa cosa} da {prezzo} ha sostituito {la cosa costosa}.",
+      "example_it": "Quest'app da 9 euro al mese ha sostituito il grafico che pagavo 800 euro.",
+      "on_screen_it": "800 € -> 9 €",
       "best_for": "Demos and tool videos. The price gap does the work.",
       "trap": "Overstating the replacement. If it replaced 60% of the job, say 60%, or the comments will say it for you.",
-      "match": "\\breplaced?\\b[^.!?]*\\$\\s?\\d|\\$\\s?\\d[^.!?]*\\breplaced?\\b|\\binstead of (?:paying|hiring)\\b"
+      "match": "\\breplaced?\\b[^.!?]*\\$\\s?\\d|\\$\\s?\\d[^.!?]*\\breplaced?\\b|\\binstead of (?:paying|hiring)\\b",
+      "match_it": "\\b(?:sostituit[oaie]|rimpiazzat[oaie]|sostituisce|sostituiscono)\\b[^.!?]*(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))|(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))[^.!?]*\\b(?:sostituit[oaie]|rimpiazzat[oaie]|sostituisce|sostituiscono)\\b|\\b(?:invece di|al posto di) (?:pagare|assumere)\\b"
     },
     {
       "id": 5,
@@ -56,9 +72,13 @@
       "template": "This used to take me {long time}. It now takes {short time}.",
       "example": "Proposals used to take me five hours. They take twenty minutes now.",
       "on_screen": "5 HOURS -> 20 MIN",
+      "template_it": "Per {cosa} ci mettevo {tanto tempo}. Adesso ci metto {poco tempo}.",
+      "example_it": "Per un preventivo ci mettevo un pomeriggio intero. Adesso ci metto venti minuti.",
+      "on_screen_it": "UN POMERIGGIO -> 20 MINUTI",
       "best_for": "Process videos where the payoff is speed. Reads instantly on screen.",
       "trap": "A ratio nobody believes. 40 hours to 4 seconds gets treated as a lie even when it is true.",
-      "match": "\\bused to take\\b|\\bnow (?:it )?(?:only )?takes?\\b|\\btakes? (?:me )?\\d+\\s*(?:sec|second|min|minute|hour|hr)"
+      "match": "\\bused to take\\b|\\bnow (?:it )?(?:only )?takes?\\b|\\btakes? (?:me )?\\d+\\s*(?:sec|second|min|minute|hour|hr)",
+      "match_it": "\\bci\\s+mettev(?:o|i|a|amo|ate|ano)\\b|\\bmi\\s+(?:servivano|serviva|ci\\s+volevano|ci\\s+voleva)\\b|\\b(?:ora|adesso|oggi)\\s+(?:ci\\s+)?(?:metto|mettiamo|bastano)\\b|\\bci\\s+(?:metto|vogliono|vuole)\\s+(?:solo\\s+|appena\\s+)?\\d+\\s*(?:sec|min|or[ae]\\b|giorn)"
     },
     {
       "id": 6,
@@ -66,9 +86,13 @@
       "template": "I {did thing} for {N days}. Here are the actual numbers.",
       "example": "I posted one reel a day for 60 days. Here is what it did to my DMs.",
       "on_screen": "60 DAYS. REAL NUMBERS.",
+      "template_it": "Ho {fatto una cosa} per {N giorni}. Ecco i numeri veri.",
+      "example_it": "Ho postato un reel al giorno per 60 giorni, Ferragosto compreso. Ecco i numeri veri.",
+      "on_screen_it": "60 GIORNI. NUMERI VERI.",
       "best_for": "Experiments. Pairs with a screen recording of the real dashboard, which is the whole value.",
       "trap": "Not showing the screen. A numbers video with no screen recording is a numbers claim.",
-      "match": "\\bi\\s+\\w+(?:ed)?\\s+[^.!?]{0,30}\\bfor\\s+\\d+\\s+(?:days?|weeks?|months?|years?)\\b|\\bhere (?:are|is) (?:the|my)\\b[^.!?]*\\bnumbers\\b|\\bwe(?:'ll| will)? do \\$\\s?\\d"
+      "match": "\\bi\\s+\\w+(?:ed)?\\s+[^.!?]{0,30}\\bfor\\s+\\d+\\s+(?:days?|weeks?|months?|years?)\\b|\\bhere (?:are|is) (?:the|my)\\b[^.!?]*\\bnumbers\\b|\\bwe(?:'ll| will)? do \\$\\s?\\d",
+      "match_it": "\\b(?:ho|abbiamo)\\s+\\w+(?:at|ut|it|t|s)[oaie]\\b[^.!?]{0,40}?\\bper\\s+\\d+\\s+(?:giorni|settimane|mesi|anni)\\b|\\becco\\s+i\\s+(?:miei\\s+|nostri\\s+)?numeri\\b|\\bi\\s+numeri\\s+(?:veri|reali)\\b"
     },
     {
       "id": 7,
@@ -76,9 +100,13 @@
       "template": "You are doing {thing} wrong, and it is not your fault. {The fix}.",
       "example": "You are writing captions wrong, and it is not your fault. Instagram hides everything after line one.",
       "on_screen": "YOUR CAPTIONS ARE CUT",
+      "template_it": "Stai sbagliando {cosa}, e non è colpa tua. {La soluzione}.",
+      "example_it": "Stai sbagliando le caption, e non è colpa tua: Instagram taglia tutto dopo la prima riga.",
+      "on_screen_it": "LE TUE CAPTION VENGONO TAGLIATE",
       "best_for": "Teaching. The 'not your fault' half stops it reading as an insult, which is what kills this one.",
       "trap": "Skipping the absolution. 'You are doing it wrong' on its own makes people leave rather than learn.",
-      "match": "\\b(?:big(?:gest)?|common|the) mistake\\b|\\bmistake (?:that|people|i)\\b|\\byou'?(?:re| are) doing\\b[^.!?]*\\bwrong\\b|\\bdoing (?:it|this) wrong\\b"
+      "match": "\\b(?:big(?:gest)?|common|the) mistake\\b|\\bmistake (?:that|people|i)\\b|\\byou'?(?:re| are) doing\\b[^.!?]*\\bwrong\\b|\\bdoing (?:it|this) wrong\\b",
+      "match_it": "\\berror[ei]\\s+(?:che|comun[ei]|più)\\b|\\b(?:grande|grave|comune|primo|peggior[ei]?|classico) errore\\b|\\b(?:stai|state|stiamo|stanno)\\s+(?:\\w+\\s+)?sbagliando\\b|\\b(?:stai|state) facendo\\b[^.!?]*\\b(?:male|sbagliato)\\b"
     },
     {
       "id": 8,
@@ -86,9 +114,13 @@
       "template": "I spent {N years} {inside the thing}. Here is what we never said out loud.",
       "example": "I spent six years selling agency retainers. Here is what we never put in the proposal.",
       "on_screen": "6 YEARS INSIDE",
+      "template_it": "Ho lavorato {N anni} {dentro il settore}. Ecco cosa non dicevamo mai.",
+      "example_it": "Ho lavorato sei anni in un'agenzia a Milano. Ecco cosa non scrivevamo mai nei preventivi.",
+      "on_screen_it": "6 ANNI IN AGENZIA",
       "best_for": "Authority without a credential slide. Works only if the years are real.",
       "trap": "Promising a secret and delivering the brochure. The comments are merciless about this one.",
-      "match": "\\bi (?:spent|worked|ran|was|have been)\\b[^.!?]*\\b\\d+\\s*\\+?\\s*years?\\b|\\bwe never (?:told|said|showed)\\b|\\bnobody (?:puts|tells you about)\\b|\\bi (?:sell|sold|run)\\b[^.!?]*\\$\\s?\\d"
+      "match": "\\bi (?:spent|worked|ran|was|have been)\\b[^.!?]*\\b\\d+\\s*\\+?\\s*years?\\b|\\bwe never (?:told|said|showed)\\b|\\bnobody (?:puts|tells you about)\\b|\\bi (?:sell|sold|run)\\b[^.!?]*\\$\\s?\\d",
+      "match_it": "\\b(?:ho|abbiamo)\\s+(?:passato|lavorato|fatto|venduto|gestito|insegnato|trascorso)\\b[^.!?]{0,30}?\\b(?:\\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|trenta)\\s+anni\\b|\\bsono\\s+stat[oaie]\\b[^.!?]{0,30}?\\b(?:\\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|quindici|venti|trenta)\\s+anni\\b|\\bnon\\s+(?:\\w+\\s+)?(?:dicevamo|dicevano|mostravamo)\\b|\\b(?:dicevamo|dicevano|mostravamo)\\s+mai\\b|\\b(?:vendo|vendevo|ho\\s+venduto|gestisco|gestivo)\\b[^.!?]*(?:€\\s?\\d|\\d[\\d.,]*\\s?(?:mila\\s+)?(?:€|euro\\b))"
     },
     {
       "id": 9,
@@ -96,9 +128,13 @@
       "template": "Steal this {artifact}. It took me {time} to get right.",
       "example": "Steal this four-line follow-up. It took me two years and a lot of dead leads.",
       "on_screen": "STEAL THIS",
+      "template_it": "Ruba questo {strumento}. Ci ho messo {tempo} a farlo funzionare.",
+      "example_it": "Ruba questo follow-up di quattro righe. Ci ho messo due anni a scriverlo così.",
+      "on_screen_it": "RUBA QUESTO",
       "best_for": "Saves and sends, which are the two metrics that move reach the most.",
       "trap": "The artifact not being on screen. If they cannot screenshot it, there is nothing to steal.",
-      "match": "^\\s*steal\\b|\\bsteal (?:this|these|my)\\b|^\\s*(?:here'?s|this is) (?:the|my) (?:exact|literal)\\b"
+      "match": "^\\s*steal\\b|\\bsteal (?:this|these|my)\\b|^\\s*(?:here'?s|this is) (?:the|my) (?:exact|literal)\\b",
+      "match_it": "^\\s*(?:ruba|rubate|copia|copiate)\\b|\\b(?:ruba|rubate|rubatevi|rubati|copia|copiate|copiatevi)\\s+(?:questo|questa|questi|queste|il mio|la mia|i miei|le mie)\\b|^\\s*(?:ecco|questo è|questa è)\\b[^.!?]{0,25}\\besatt[oaie]\\b"
     },
     {
       "id": 10,
@@ -106,9 +142,13 @@
       "template": "If you {specific situation}, this {short time} fixes it.",
       "example": "If your reels get views and no followers, the next 40 seconds fix it.",
       "on_screen": "VIEWS BUT NO FOLLOWERS?",
+      "template_it": "Se {situazione precisa}, nei prossimi {pochi secondi} lo sistemiamo.",
+      "example_it": "Se i tuoi reel fanno visualizzazioni ma zero follower, nei prossimi 40 secondi lo sistemiamo.",
+      "on_screen_it": "TANTE VIEW, ZERO FOLLOWER?",
       "best_for": "Qualifying hard. Fewer people stay, and the ones who do are the ones who buy.",
       "trap": "A situation so broad it qualifies nobody. 'If you want to grow' is not a situation.",
-      "match": "^\\s*if (?:you|i|we|your|my|they)\\b"
+      "match": "^\\s*if (?:you|i|we|your|my|they)\\b",
+      "match_it": "^\\s*se\\s+(?:anche\\s+)?(?:non\\s+)?(?:(?:tu|voi|io|noi|ti|vi|mi|hai|sei|fai|vuoi|puoi|devi|lavori|vendi|avete|siete|fate|volete|potete|dovete|ho|sono|abbiamo)\\b|(?:il|la|lo|i|le|gli)\\s+(?:tu(?:o|a|oi|e)|vostr[oaie]|mi(?:o|a|ei|e))\\b|tu(?:o|a|oi|e)\\b)"
     },
     {
       "id": 11,
@@ -116,9 +156,13 @@
       "template": "{N} {things} that {outcome}. Number {k} is the one nobody uses.",
       "example": "Five caption edits that double saves. Number four is the one nobody does.",
       "on_screen": "5 EDITS. #4 IS THE ONE.",
+      "template_it": "{N} {cose} che {risultato}. Il numero {k} non lo usa nessuno.",
+      "example_it": "5 ritocchi alla caption che raddoppiano i salvataggi. Il quarto non lo fa quasi nessuno.",
+      "on_screen_it": "5 RITOCCHI. GUARDA IL QUARTO.",
       "best_for": "Retention through the middle: naming a favourite gives people a reason to stay past three.",
       "trap": "N above seven. Nobody believes you have nine good ones, and you do not.",
-      "match": "^\\s*(?:here are\\s+)?\\d+\\s+\\w+|\\bnumber \\d+\\b|\\b(?:three|four|five|seven|ten)\\s+\\w+\\s+(?:every|that|you)\\b"
+      "match": "^\\s*(?:here are\\s+)?\\d+\\s+\\w+|\\bnumber \\d+\\b|\\b(?:three|four|five|seven|ten)\\s+\\w+\\s+(?:every|that|you)\\b",
+      "match_it": "^\\s*(?:ecco\\s+)?\\d+\\s+\\w+|\\b(?:il|la)\\s+numero\\s+\\d+\\b|\\b(?:tre|quattro|cinque|sette|dieci)\\s+\\w+\\s+(?:che|ogni)\\b"
     },
     {
       "id": 12,
@@ -126,9 +170,13 @@
       "template": "\"{Objection they actually say}.\" Fine. Here is the version that works anyway.",
       "example": "\"I don't want to be on camera.\" Fine. Here is the faceless version that still sells.",
       "on_screen": "\"I HATE BEING ON CAMERA\"",
+      "template_it": "«{L'obiezione come la dicono davvero}.» Va bene. Ecco la versione che funziona lo stesso.",
+      "example_it": "«Io la faccia non ce la metto.» Va bene. Ecco come si vende anche senza.",
+      "on_screen_it": "«LA FACCIA NON CE LA METTO»",
       "best_for": "Selling to the people who already said no once.",
       "trap": "Inventing the objection. Pull it verbatim from a DM or a comment, including the bad grammar.",
-      "match": "^\\s*[\\\"“'][^\\\"”']{5,120}[\\\"”'][,.]?\\s*(?:fine|ok|okay|sure|right|here)"
+      "match": "^\\s*[\\\"“'][^\\\"”']{5,120}[\\\"”'][,.]?\\s*(?:fine|ok|okay|sure|right|here)",
+      "match_it": "^\\s*(?:\\\"[^\\\"]{5,120}\\\"|“[^”]{5,120}”|«[^»]{5,120}»)[,.]?\\s*(?:va\\s+bene|ok|okay|d['’]accordo|certo|giusto|ecco|perfetto|capito|benissimo)\\b"
     },
     {
       "id": 13,
@@ -136,9 +184,13 @@
       "template": "{Show the old thing}. {Show the new thing}. {One sentence on the lever}.",
       "example": "This was my profile in March. This is it now. I changed the name field, nothing else.",
       "on_screen": "MARCH  /  NOW",
+      "template_it": "{Mostra la cosa vecchia}. {Mostra quella nuova}. {Una frase sulla leva}.",
+      "example_it": "Questo era il mio profilo a marzo. Questo è adesso. Ho cambiato solo il nome, nient'altro.",
+      "on_screen_it": "MARZO  /  ADESSO",
       "best_for": "Anything visual. The cut between the two frames is the hook, the words are secondary.",
       "trap": "Three levers. Name one thing that changed or the transformation stops being believable.",
-      "match": "\\b(?:this|that) was\\b[^.!?]*[.!?]\\s*(?:this|that) is\\b|\\bbefore\\b[^.!?]*\\bafter\\b|\\bi (?:look|looked) back at\\b"
+      "match": "\\b(?:this|that) was\\b[^.!?]*[.!?]\\s*(?:this|that) is\\b|\\bbefore\\b[^.!?]*\\bafter\\b|\\bi (?:look|looked) back at\\b",
+      "match_it": "\\b(?:questo|questa|questi|queste|così)\\s+(?:era|erano)\\b[^.!?]*[.!?]\\s*(?:questo|questa|questi|queste|così)\\s+(?:è|sono)\\b|\\bprima\\b[^.!?]*\\bdopo\\b|\\bse\\s+ripenso\\s+a\\b|\\bguardando\\s+indietro\\b"
     },
     {
       "id": 14,
@@ -146,9 +198,13 @@
       "template": "{Specific group}, this is the one you have been ignoring.",
       "example": "Photographers charging under $2,000: this is the pricing page you have been avoiding.",
       "on_screen": "PHOTOGRAPHERS UNDER $2K",
+      "template_it": "Tutti i {gruppo preciso}: questo è quello che state evitando.",
+      "example_it": "Tutti i fotografi di matrimonio sotto i 2.000 euro: questa è la pagina prezzi che state rimandando.",
+      "on_screen_it": "FOTOGRAFI SOTTO I 2.000 €",
       "best_for": "Cutting a broad audience down to the one that converts. Send rate goes up because people tag each other.",
       "trap": "A group so large it is not a callout. 'Entrepreneurs' is not a group.",
-      "match": "^\\s*(?:every|all|any)\\s+\\w+|^\\s*[a-z][\\w ]{2,28}(?:ers|ists|ors|ants)\\b\\s*[,:]|^\\s*for (?:viewers|people|anyone|those|everyone)\\b|^\\s*(?:attention|listen up)\\b"
+      "match": "^\\s*(?:every|all|any)\\s+\\w+|^\\s*[a-z][\\w ]{2,28}(?:ers|ists|ors|ants)\\b\\s*[,:]|^\\s*for (?:viewers|people|anyone|those|everyone)\\b|^\\s*(?:attention|listen up)\\b",
+      "match_it": "^\\s*(?:ogni|qualsiasi|qualunque|tutt[ie](?:\\s+(?:i|gli|le))?)\\s+\\w+|^\\s*[^\\W\\d_][\\w ]{2,28}(?:isti|iste|ori|trici|anti|enti|ieri|iere|afi|ati)\\b\\s*[,:]|^\\s*per\\s+(?:chi|tutti|tutte|quelli|quelle|chiunque)\\b|^\\s*(?:attenzione|ascoltate|ascoltami)\\b"
     },
     {
       "id": 15,
@@ -156,9 +212,13 @@
       "template": "My first {N} {attempts} did nothing. Here is what changed on {N+1}.",
       "example": "My first 47 reels averaged 300 views. Number 48 did 400,000. One thing was different.",
       "on_screen": "47 FLOPS, THEN THIS",
+      "template_it": "I miei primi {N} {tentativi} non hanno fatto niente. Ecco cosa è cambiato al {N+1}.",
+      "example_it": "I miei primi 47 reel facevano 300 visualizzazioni. Il quarantottesimo ne ha fatte 400.000.",
+      "on_screen_it": "47 FLOP, POI QUESTO",
       "best_for": "People at the start, which is most of the audience. High comment rate.",
       "trap": "Making the change sound like luck. If the answer is 'I got lucky', there is no video.",
-      "match": "\\bmy first\\s+\\d+\\b|\\bfirst\\s+\\d+\\s+(?:reels?|videos?|posts?|clients?|months?)\\b"
+      "match": "\\bmy first\\s+\\d+\\b|\\bfirst\\s+\\d+\\s+(?:reels?|videos?|posts?|clients?|months?)\\b",
+      "match_it": "\\b(?:mie|miei|nostri|nostre)\\s+prim[ie]\\s+\\d+\\b|\\bprim[ie]\\s+\\d+\\s+(?:reel|video|post|clienti|mesi|caroselli|dirette|lanci)\\b"
     },
     {
       "id": 16,
@@ -166,9 +226,13 @@
       "template": "\"{Question exactly as it was asked}\" - I get this every week.",
       "example": "\"How do I post consistently without hating it?\" I get this one every week.",
       "on_screen": "ASKED EVERY WEEK",
+      "template_it": "«{La domanda esattamente come te l'hanno fatta}» Me lo chiedono ogni settimana.",
+      "example_it": "«Quanto mi devo far pagare per un reel?» Me lo chiedono tutte le settimane.",
+      "on_screen_it": "ME LO CHIEDETE SEMPRE",
       "best_for": "Search. A question typed the way people type it is what Instagram search is matching against.",
       "trap": "Tidying the question up. The value is that it is in their words, typos and all.",
-      "match": "^\\s*[\\\"“']?(?:how|what|what'?s|why|when|where|who|which|can|should|do|does|did|is|are|have you|would you)\\b[^?]{3,110}\\?"
+      "match": "^\\s*[\\\"“']?(?:how|what|what'?s|why|when|where|who|which|can|should|do|does|did|is|are|have you|would you)\\b[^?]{3,110}\\?",
+      "match_it": "^\\s*[\\\"“«]?(?:come|cosa|che\\s+cosa|perché|perchè|quando|dove|chi|quale|quali|qual|quanto|quanta|quanti|quante|posso|devo|si\\s+può|è\\s+normale|hai\\s+mai|avete\\s+mai|conviene|ha\\s+senso|vale\\s+la\\s+pena|ma\\s+come|ma\\s+perché)\\b[^?]{3,110}\\?"
     },
     {
       "id": 17,
@@ -176,9 +240,13 @@
       "template": "{A} versus {B}. I ran both for {time} and one of them was not close.",
       "example": "Carousels versus reels. I ran both for 90 days and it was not close.",
       "on_screen": "CAROUSELS vs REELS",
+      "template_it": "{A} contro {B}. Li ho provati per {tempo} e non c'è stata partita.",
+      "example_it": "Caroselli contro reel. Li ho provati tutti e due per 90 giorni e non c'è stata partita.",
+      "on_screen_it": "CAROSELLI VS REEL",
       "best_for": "Comments. People arrive already holding an opinion, which is the point.",
       "trap": "Refusing to pick. A comparison with a diplomatic ending is a video with no ending.",
-      "match": "\\b(?:vs\\.?|versus)\\b|\\bdifferences? between\\b|\\b(?:a|the) or (?:b|the)\\b"
+      "match": "\\b(?:vs\\.?|versus)\\b|\\bdifferences? between\\b|\\b(?:a|the) or (?:b|the)\\b",
+      "match_it": "\\bdifferenz[ae]\\s+(?:tra|fra)\\b|^\\s*\\w+(?:\\s+\\w+)?\\s+contro\\s+\\w+(?:\\s+\\w+)?\\s*[:.?!,]"
     },
     {
       "id": 18,
@@ -186,9 +254,13 @@
       "template": "{Start mid-action, already doing the thing.} Watch what this does.",
       "example": "Watch what happens when I paste a competitor's caption into this.",
       "on_screen": "WATCH THIS",
+      "template_it": "{Parti a metà dell'azione.} Guarda cosa succede.",
+      "example_it": "Guarda cosa succede se incollo qui dentro la caption di un concorrente.",
+      "on_screen_it": "GUARDA QUI",
       "best_for": "Screen recordings and anything with a visible result. No setup at all, the hand is already moving.",
       "trap": "A result that takes twelve seconds to arrive. If the payoff is slow, cut to it and show the wait afterwards.",
-      "match": "^\\s*watch (?:what|this|me)\\b|^\\s*(?:let me|lemme) show you\\b|^\\s*repeat after me\\b"
+      "match": "^\\s*watch (?:what|this|me)\\b|^\\s*(?:let me|lemme) show you\\b|^\\s*repeat after me\\b",
+      "match_it": "^\\s*guarda(?:te)?\\s+(?:cosa|cos['’]|questo|questa|come|che|me)\\b|^\\s*(?:lascia(?:te)?mi|fammi|fatemi|vi faccio|ti faccio)\\s+vedere\\b|^\\s*ripeti(?:te)?\\s+dopo\\s+di\\s+me\\b"
     },
     {
       "id": 19,
@@ -196,9 +268,13 @@
       "template": "{Thing} changes on {date}. Do {action} before then.",
       "example": "Your top nine grid crops change the second you post a reel. Fix the covers first.",
       "on_screen": "BEFORE YOU POST AGAIN",
+      "template_it": "{Fai l'azione} prima che {la cosa} cambi.",
+      "example_it": "Sistema le copertine dei reel prima che Instagram cambi di nuovo il ritaglio della griglia.",
+      "on_screen_it": "PRIMA DEL PROSSIMO POST",
       "best_for": "Urgency that is real. Platform changes, seasonal windows, policy updates.",
       "trap": "Manufactured urgency. One fake deadline and every future one is discounted.",
-      "match": "\\bbefore (?:you|it|they|the)\\b[^.!?]*\\b(?:change|changes|end|ends|close|closes|expires|goes)\\b|\\bchanges on\\b|\\bby 20\\d\\d\\b"
+      "match": "\\bbefore (?:you|it|they|the)\\b[^.!?]*\\b(?:change|changes|end|ends|close|closes|expires|goes)\\b|\\bchanges on\\b|\\bby 20\\d\\d\\b",
+      "match_it": "\\bprima\\s+che\\b[^.!?]*\\b(?:cambi|cambino|finisca|finiscano|chiuda|chiudano|scada|scadano|sparisca|spariscano)\\b|\\b(?:cambia|cambiano|scade|scadono|chiude|chiudono|finisce|finiscono)\\s+(?:il|dal|a\\s+partire\\s+dal)\\s+\\d{1,2}\\s+(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)|\\bentro\\s+il\\s+20\\d\\d\\b"
     },
     {
       "id": 20,
@@ -206,9 +282,13 @@
       "template": "You do not need {the thing everyone says you need}.",
       "example": "You do not need a niche. You need one person you can name.",
       "on_screen": "YOU DON'T NEED A NICHE",
+      "template_it": "Non ti serve {la cosa che tutti dicono che serve}. Ti serve {quella vera}.",
+      "example_it": "Non ti serve aprire la partita IVA per iniziare. Ti serve il primo cliente.",
+      "on_screen_it": "NON TI SERVE LA PARTITA IVA",
       "best_for": "Relief. Very high save rate, because it removes a blocker rather than adding a task.",
       "trap": "Removing the blocker and putting nothing in its place. The second half is the whole video.",
-      "match": "\\byou (?:do not|don'?t|dont) need\\b|\\bstop (?:trying to|worrying about)\\b"
+      "match": "\\byou (?:do not|don'?t|dont) need\\b|\\bstop (?:trying to|worrying about)\\b",
+      "match_it": "\\bnon\\s+(?:ti|vi)\\s+serv(?:e|ono)\\b|\\bnon\\s+(?:hai|avete)\\s+bisogno\\b|\\bsmett(?:i|ete)(?:la)?\\s+di\\s+(?:cercare\\s+di|provare\\s+a|preoccupart[ie]|preoccuparvi|inseguire)\\b"
     },
     {
       "id": 21,
@@ -216,9 +296,13 @@
       "template": "{...and that is when {the turn}.}",
       "example": "...and that is when the client asked for the money back. Three days after approving it.",
       "on_screen": "HE ASKED FOR A REFUND",
+      "template_it": "{...e lì {la svolta}.}",
+      "example_it": "...e lì il cliente mi fa: voglio indietro i soldi. Tre giorni dopo aver approvato tutto.",
+      "on_screen_it": "HA CHIESTO IL RIMBORSO",
       "best_for": "Stories. Starting mid-scene makes the viewer feel they arrived late, which is a reason to stay.",
       "trap": "Never going back to fill in the gap. Deliver the setup by second eight or it reads as a mistake.",
-      "match": "^\\s*(?:\\.\\.\\.|…)|^\\s*(?:and (?:that'?s|that is|then) when|so (?:he|she|they) (?:said|asked))\\b|^\\s*(?:uh|um)\\b"
+      "match": "^\\s*(?:\\.\\.\\.|…)|^\\s*(?:and (?:that'?s|that is|then) when|so (?:he|she|they) (?:said|asked))\\b|^\\s*(?:uh|um)\\b",
+      "match_it": "^\\s*(?:e|ed)\\s+(?:è\\s+(?:lì|allora|stato\\s+lì|in\\s+quel\\s+momento)\\s+che|lì|a\\s+quel\\s+punto|poi\\s+quando)\\b|^\\s*così\\s+(?:lui|lei|loro|mi|ci)\\s+(?:ha|hanno)\\s+(?:detto|chiesto)\\b|^\\s*(?:ehm|mmh|cioè)\\b"
     },
     {
       "id": 22,
@@ -226,9 +310,13 @@
       "template": "{Well-known saying, inverted.}",
       "example": "Nice guys finish first.",
       "on_screen": "NICE GUYS FINISH FIRST",
+      "template_it": "{Un detto che tutti conoscono, rovesciato.}",
+      "example_it": "Chi va piano arriva ultimo.",
+      "on_screen_it": "CHI VA PIANO ARRIVA ULTIMO",
       "best_for": "Comments. The viewer has to stop and check whether they misheard you.",
       "trap": "Flipping a saying nobody says. The original has to be a reflex, or the inversion is just a sentence.",
-      "match": "^\\s*[A-Za-z][\\w' ]{2,34}\\b(?:finish|finishes|win|wins|lose|loses|beats?|is|are)\\s+(?:first|last|dead|wrong|right|better|overrated|underrated)\\b"
+      "match": "^\\s*[A-Za-z][\\w' ]{2,34}\\b(?:finish|finishes|win|wins|lose|loses|beats?|is|are)\\s+(?:first|last|dead|wrong|right|better|overrated|underrated)\\b",
+      "match_it": "^\\s*[^\\W\\d_][\\w'’ ]{2,34}?\\s(?:arriv(?:a|ano)|vinc(?:e|ono)|perd(?:e|ono)|batt(?:e|ono)|è|sono)\\s+(?:prim[oaie]|ultim[oaie]|mort[oaie]|sbagliat[oaie]|giust[oaie]|meglio|peggio|sopravvalutat[oaie]|sottovalutat[oaie])\\b"
     },
     {
       "id": 23,
@@ -236,9 +324,13 @@
       "template": "{N}% of {group} {surprising fact}.",
       "example": "33% of high school graduates never read another book.",
       "on_screen": "33% NEVER READ AGAIN",
+      "template_it": "Il {N}% di {gruppo} {fatto sorprendente}.",
+      "example_it": "Il 60% degli italiani l'anno scorso non ha letto neanche un libro.",
+      "on_screen_it": "60% NON HA LETTO NIENTE",
       "best_for": "Sends. A number a person can repeat at dinner gets sent to somebody.",
       "trap": "A statistic you cannot source. Say where it came from in the video or do not use it.",
-      "match": "^\\s*\\d[\\d,.]*\\s?%|\\b\\d[\\d,.]*\\s?%\\s+of\\b"
+      "match": "^\\s*\\d[\\d,.]*\\s?%|\\b\\d[\\d,.]*\\s?%\\s+of\\b",
+      "match_it": "^\\s*(?:(?:il|un|lo)\\s+|l['’])?\\d[\\d.,]*\\s?%|\\b\\d[\\d.,]*\\s?(?:%|per\\s?cento)\\s+(?:dei|del|della|dello|delle|degli|di|dell['’])"
     },
     {
       "id": 24,
@@ -246,9 +338,13 @@
       "template": "This is the new {thing}.",
       "example": "This is the new Sony point and shoot, and it fixes the one thing I hated.",
       "on_screen": "THE NEW ONE",
+      "template_it": "Questo è il nuovo {oggetto}, e {cosa cambia}.",
+      "example_it": "Questa è la nuova moka elettrica, e finalmente il caffè non sa più di bruciato.",
+      "on_screen_it": "LA MOKA NUOVA",
       "best_for": "Anything physical or visual. The object is the hook and the words are captions on it.",
       "trap": "Holding the thing up without saying what it changes. A reveal with no stake is an advert.",
-      "match": "^\\s*(?:so,?\\s+)?(?:this|these|here) (?:is|are)\\s+(?:the\\s+)?(?:new|my new)\\b|^\\s*(?:so,?\\s+)?this (?:new|tiny|little)\\b|^\\s*this \\w+ has (?:the|a)\\b"
+      "match": "^\\s*(?:so,?\\s+)?(?:this|these|here) (?:is|are)\\s+(?:the\\s+)?(?:new|my new)\\b|^\\s*(?:so,?\\s+)?this (?:new|tiny|little)\\b|^\\s*this \\w+ has (?:the|a)\\b",
+      "match_it": "^\\s*(?:(?:allora|ok|quindi),?\\s+)?(?:(?:questo|questa)\\s+è|(?:questi|queste)\\s+sono|ecco)\\s+(?:(?:il|la|lo|i|gli|le)\\s+)?(?:(?:mi(?:o|a|ei|e)|nostr[oaie])\\s+)?nuov[oaie]\\b|^\\s*(?:questo|questa|questi|queste)\\s+(?:nuov[oaie]|piccol[oaie]|minuscol[oaie])\\b"
     },
     {
       "id": 25,
@@ -256,9 +352,13 @@
       "template": "There was one {person} who {outcome} in {time}.",
       "example": "There was one creator who grew a million subscribers in a single month.",
       "on_screen": "1M SUBS IN ONE MONTH",
+      "template_it": "C'era un {persona} che {risultato} in {tempo}.",
+      "example_it": "C'era un pizzaiolo di Napoli che è passato da zero a un milione di follower in un mese.",
+      "on_screen_it": "DA ZERO A UN MILIONE",
       "best_for": "Proof when the user does not have their own number yet. Third-person is allowed if it is true.",
       "trap": "No name and no link. An anonymous miracle is a rumour.",
-      "match": "\\bthere (?:was|is) (?:one|a|this)\\b|\\b(?:one|a) (?:guy|girl|creator|student|founder|kid|client|friend) (?:i know |who |that )(?:\\w+ed|grew|made|built|went|took|got|hit)\\b|\\bwe had a new\\b"
+      "match": "\\bthere (?:was|is) (?:one|a|this)\\b|\\b(?:one|a) (?:guy|girl|creator|student|founder|kid|client|friend) (?:i know |who |that )(?:\\w+ed|grew|made|built|went|took|got|hit)\\b|\\bwe had a new\\b",
+      "match_it": "\\bc['’]era\\s+(?:(?:un|una|uno|questo|questa)\\b|un['’])|\\b(?:(?:un|uno|una)\\s+|un['’])(?:mi[oa]\\s+)?(?:ragazz[oa]|creator|studente|studentessa|founder|fondatore|fondatrice|cliente|amic[oa]|imprenditore|imprenditrice)\\s+(?:che\\s+conosco\\s+)?(?:che\\s+)?(?:ha|è)\\s+\\w+(?:at|ut|it|t|s)[oaie]\\b|\\babbiamo avuto (?:un|una)\\s+nuov[oa]\\b"
     },
     {
       "id": 26,
@@ -266,9 +366,13 @@
       "template": "The {fastest / biggest / only} {thing} is {the answer}.",
       "example": "The fastest way to get confident is to build evidence you cannot argue with.",
       "on_screen": "THE FASTEST WAY",
+      "template_it": "Il modo più {veloce / facile} per {risultato} è {la risposta}.",
+      "example_it": "Il modo più veloce per sentirti a tuo agio in camera è registrare cento video che non vedrà nessuno.",
+      "on_screen_it": "IL MODO PIÙ VELOCE",
       "best_for": "One-claim videos with no story attached. It is the most common shape in the wild and the easiest to write badly.",
       "trap": "A superlative with a soft answer. If the second half is 'consistency', you have said nothing and the comments will tell you.",
-      "match": "^\\s*(?:the\\s+)?(?:fastest|quickest|best|worst|biggest|greatest|easiest|hardest|only|number one|#1|most important)\\s+\\w+|\\bthe (?:fastest|best|worst|biggest|greatest|only) way to\\b"
+      "match": "^\\s*(?:the\\s+)?(?:fastest|quickest|best|worst|biggest|greatest|easiest|hardest|only|number one|#1|most important)\\s+\\w+|\\bthe (?:fastest|best|worst|biggest|greatest|only) way to\\b",
+      "match_it": "^\\s*(?:(?:il|la|lo|i|le|gli)\\s+|l['’])?(?:unic[oaie]|miglior[ei]?|peggior[ei]?|numero uno)\\s+\\w+|^\\s*(?:(?:il|la|lo|i|le|gli)\\s+|l['’])?\\w+\\s+più\\s+(?:veloce|rapid[oaie]|facil[ei]|semplic[ei]|grand[ei]|important[ei]|efficac[ei])\\b|\\b(?:l['’]unico|il miglior|il peggior) modo (?:per|di)\\b"
     }
   ],
   "classify_order": [

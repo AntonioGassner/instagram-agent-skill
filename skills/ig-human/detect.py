@@ -19,6 +19,7 @@ Usage
   pbpaste | python3 detect.py -
   python3 detect.py draft.txt --json
   python3 detect.py before.txt after.txt      # compare two drafts
+  python3 detect.py draft.txt --lang it       # score as Italian, not worked out
 """
 
 import argparse
@@ -32,12 +33,65 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
-SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
-WORD_RE = re.compile(r"[A-Za-z']+")
+SENT_RE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]*")  # "18.000" is not cut
+WORD_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ']+")
 CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
-PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
+# First and second person. Italian drops the subject pronoun ("ho perso"), so
+# its clitics and possessives carry the person. "ci" and "ce" are left out:
+# they mean "there" as often as "us".
+PRONOUNS = {
+    "en": re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE),
+    "it": re.compile(r"\b(io|me|mi|mio|mia|miei|mie|noi|nostro|nostra|nostri|nostre"
+                     r"|tu|te|ti|tuo|tua|tuoi|tue|voi|vi|vostro|vostra|vostri|vostre)\b",
+                     re.IGNORECASE),
+}
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
-PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-ZÀ-Þ][a-zà-ÿ]{2,}\b", re.MULTILINE)
+
+# The language of a draft is worked out from its commonest function words.
+# Words both languages use ("a", "in", "i", "come", "per", "no") are left out of both.
+FUNCTION_WORDS = {
+    "en": {"the", "and", "of", "to", "is", "are", "was", "were", "it", "that", "this",
+           "with", "for", "on", "at", "by", "from", "you", "your", "my", "we", "our",
+           "be", "have", "has", "had", "not", "but", "or", "if", "what", "they", "he",
+           "she", "will", "would", "can", "just", "an"},
+    "it": {"il", "lo", "la", "gli", "le", "un", "una", "uno", "di", "del", "dello",
+           "della", "dei", "degli", "delle", "al", "allo", "alla", "ai", "agli", "alle",
+           "da", "dal", "dalla", "nel", "nella", "nei", "nelle", "su", "sul", "sulla",
+           "tra", "fra", "che", "e", "è", "non", "ma", "anche", "più", "perché", "questo",
+           "questa", "sono", "hai", "abbiamo", "se", "mi", "ti", "ci", "si", "io", "tu",
+           "noi", "voi", "mio", "tuo", "così"},
+}
+
+
+def language(text):
+    """'it' when the draft holds more Italian function words than English ones."""
+    w = [x.lower() for x in words(text)]
+    it = sum(x in FUNCTION_WORDS["it"] for x in w)
+    en = sum(x in FUNCTION_WORDS["en"] for x in w)
+    return "it" if it > en else "en"
+
+
+def stock_terms(lex, lang):
+    """The lexicon's stock words and phrases that belong to `lang`."""
+    return [e for e in lex["words"] + lex["phrases"] if e["lang"] == lang]
+
+
+def structures(lex, lang):
+    """The structural tells that apply to `lang`: its own, and those with no
+    language because they match no words (emoji, capitals, hashtags)."""
+    return [s for s in lex["structures"] if s.get("lang", lang) == lang]
+
+
+GAP = "…"  # in a lexicon term, one to five words of the writer's own
+GAP_RE = r"\s+((?:[^\s.,;:!?]+\s+){0,4}[^\s.,;:!?]+)\s+"
+
+
+def term_pattern(find):
+    """Match a lexicon term as whole words, any run of whitespace between them.
+    The words a GAP stands for are captured as group 1."""
+    parts = [re.escape(part.strip()).replace(r"\ ", r"\s+") for part in find.split(GAP)]
+    return re.compile(r"\b" + GAP_RE.join(parts) + r"\b", re.IGNORECASE)
 
 
 def clamp(n):
@@ -82,16 +136,17 @@ def check_specificity(text):
     return score, f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"
 
 
-def check_slop(text, lex):
+def check_slop(text, lex, lang):
     """Stock vocabulary density against the lexicon."""
     w = words(text)
     if not w:
         return 50.0, "empty"
+    if lang == "it":
+        # Italian elides with an apostrophe a phone types as ’ ("nell’era digitale").
+        text = text.replace("’", "'")
     hits, found = 0, []
-    for entry in lex["words"] + lex["phrases"]:
-        pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
-        n = len(pattern.findall(text))
+    for entry in stock_terms(lex, lang):
+        n = len(term_pattern(entry["find"]).findall(text))
         if n:
             hits += n
             found.append(entry["find"])
@@ -118,17 +173,16 @@ def check_fingerprint(text):
     return score, detail
 
 
-def check_voice(text, lex):
+def check_voice(text, lex, lang):
     """Contractions, person, and the shapes models default to."""
     w = words(text)
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
-    contractions = len(CONTRACTIONS.findall(text)) * per100
-    person = len(PRONOUNS.findall(text)) * per100
+    person = len(PRONOUNS[lang].findall(text)) * per100
     tells = 0
     names = []
-    for s in lex["structures"]:
+    for s in structures(lex, lang):
         try:
             n = len(re.compile(s["regex"], re.MULTILINE).findall(text))
         except re.error:
@@ -138,14 +192,22 @@ def check_voice(text, lex):
             names.append(s["id"])
     bullets = [len(b.split()) for b in re.findall(r"(?m)^\s*[-*•]\s+(.+)$", text)]
     uniform = (len(bullets) >= 3 and statistics.pstdev(bullets) < 1.6)
-    score = (scale(contractions, human=3.0, machine=0.0) * 0.35
-             + scale(person, human=8.0, machine=1.0) * 0.35
-             + clamp(100 - tells * 22) * 0.30)
+    person_score = scale(person, human=8.0, machine=1.0)
+    tells_score = clamp(100 - tells * 22)
+    detail = f"{person:.1f} personal pronouns per 100 words, {tells} structural tell(s)"
+    if lang == "it":
+        # Italian has no contractions to count, so their weight is spread over
+        # the other two signals rather than scored as missing.
+        score = (person_score * 0.35 + tells_score * 0.30) / 0.65
+    else:
+        contractions = len(CONTRACTIONS.findall(text)) * per100
+        score = (scale(contractions, human=3.0, machine=0.0) * 0.35
+                 + person_score * 0.35
+                 + tells_score * 0.30)
+        detail = f"{contractions:.1f} contractions, " + detail
     if uniform:
         score -= 12
         names.append("uniform-bullets")
-    detail = (f"{contractions:.1f} contractions, {person:.1f} personal pronouns "
-              f"per 100 words, {tells} structural tell(s)")
     if names:
         detail += " [" + ", ".join(names[:4]) + "]"
     return clamp(score), detail
@@ -154,13 +216,13 @@ def check_voice(text, lex):
 CHECKS = ["BURSTINESS", "SPECIFICITY", "SLOP DENSITY", "FINGERPRINT", "VOICE"]
 
 
-def run(text, lex):
+def run(text, lex, lang):
     results = {}
     results["BURSTINESS"] = check_burstiness(text)
     results["SPECIFICITY"] = check_specificity(text)
-    results["SLOP DENSITY"] = check_slop(text, lex)
+    results["SLOP DENSITY"] = check_slop(text, lex, lang)
     results["FINGERPRINT"] = check_fingerprint(text)
-    results["VOICE"] = check_voice(text, lex)
+    results["VOICE"] = check_voice(text, lex, lang)
     scores = [results[c][0] for c in CHECKS]
     # The weakest check drags the verdict: a detector only needs one signal.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
@@ -174,10 +236,11 @@ def bar(score, width=24):
     return "#" * filled + "." * (width - filled)
 
 
-def render(results, overall, verdict, label=None, out=sys.stdout):
+def render(results, overall, verdict, lang, label=None, out=sys.stdout):
     title = "AI DETECTION PANEL" + (f"  -  {label}" if label else "")
     print("\n" + title, file=out)
     print("=" * max(len(title), 62), file=out)
+    print(f"  {'LANGUAGE':<13} {lang}", file=out)
     for name in CHECKS:
         score, detail = results[name]
         print(f"  {name:<13} {bar(score)} {score:5.1f}", file=out)
@@ -196,6 +259,8 @@ def main():
     ap.add_argument("compare", nargs="?", help="second file, to show before/after")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--lexicon", default=LEX)
+    ap.add_argument("--lang", choices=["it", "en"],
+                    help="score as Italian or English (default: worked out from the text)")
     args = ap.parse_args()
 
     lex = json.load(open(args.lexicon, encoding="utf-8"))
@@ -207,9 +272,11 @@ def main():
 
     payload = []
     for name, text in targets:
-        results, overall, verdict = run(text, lex)
+        lang = args.lang or language(text)
+        results, overall, verdict = run(text, lex, lang)
         payload.append({
             "source": name,
+            "lang": lang,
             "checks": {k: {"score": round(v[0], 1), "detail": v[1]} for k, v in results.items()},
             "human_score": round(overall, 1),
             "verdict": verdict,
@@ -220,8 +287,8 @@ def main():
         return
 
     for (name, text), p in zip(targets, payload):
-        results, overall, verdict = run(text, lex)
-        render(results, overall, verdict, label=os.path.basename(name) if args.compare else None)
+        results, overall, verdict = run(text, lex, p["lang"])
+        render(results, overall, verdict, p["lang"], label=os.path.basename(name) if args.compare else None)
     if args.compare:
         a, b = payload
         delta = b["human_score"] - a["human_score"]

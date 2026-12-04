@@ -21,6 +21,17 @@ One tool lives in this folder and it runs:
 python3 swipe.py captured.tsv --out ~/.claude/instagram/swipe.md
 ```
 
+## Language
+
+Write in the language the user writes in. If they write in Italian, everything
+you hand back is in Italian, written the way an Italian creator talks, not
+translated from English.
+
+`swipe.py` reads Italian and English with no switch: each formula has an
+Italian pattern (`match_it` in `hooks.json`) beside the English one, and each
+hook is scored in its own language. What it prints stays in English; tell the
+user what it means in their language.
+
 ## The one idea that makes this worth doing
 
 **Raw views are not evidence.** An account with two million followers doing
@@ -99,12 +110,14 @@ python3 -m yt_dlp --skip-download --write-auto-subs --sub-langs "en.*" \
   --sub-format json3 -o hook "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-Take every caption word with a timestamp under 3.0 seconds. That is the hook,
-as said, not as written.
+For Italian shorts, ask for `--sub-langs "it.*"`. Take every caption word with
+a timestamp under 3.0 seconds. That is the hook, as said, not as written.
 
 ## Step 3: rank it
 
-Fill a tab-separated file with a header row and run the script:
+Fill a tab-separated file with a header row and run the script. Write every
+count as a whole number: the script reads only its digits, so "48.000" and
+"48,000" are both forty-eight thousand, and "48k" or "1,2 Mln" are not.
 
 ```
 account	followers	median	views	hook
